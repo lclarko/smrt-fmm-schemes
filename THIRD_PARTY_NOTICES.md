@@ -1,6 +1,6 @@
 # Third-party notices
 
-The schedules and construction recipes draw on [Andrew Perminov’s FastMatrixMultiplication catalogue](https://github.com/dronperminov/FastMatrixMultiplication/tree/b764e5cabd3f215af00368b3f06a16319b82cae9), including schedules credited there to Joshua Stapleton and viftode4. [SOURCES.md](SOURCES.md) identifies each input and contributor. Original input files are retrieved separately for reconstruction.
+The schedules and construction recipes draw on [Andrew Perminov’s FastMatrixMultiplication catalogue](https://github.com/dronperminov/FastMatrixMultiplication/tree/b764e5cabd3f215af00368b3f06a16319b82cae9), including schedules credited there to Joshua Stapleton, viftode4, Mizar-107 and minimumnz. [SOURCES.md](SOURCES.md) identifies each input and contributor. Original input files are retrieved separately for reconstruction.
 
 The [catalogue licence](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/LICENSE) is reproduced below. Lane Clark’s contributions are covered by the [repository licence](LICENSE).
 

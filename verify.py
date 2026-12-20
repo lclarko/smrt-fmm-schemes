@@ -30,6 +30,7 @@ def read_manifest():
     require(len(names) == data["count"], "duplicate file")
     used = set()
     for spec in data["results"]:
+        require("variant" not in spec, "variant outside the second batch")
         used.update(spec["parents"])
         used.add(spec["baseline"])
     require(used == set(data["sources"]), "incorrect source list")
@@ -47,7 +48,131 @@ def read_manifest():
     return data
 
 
-def check_one(raw, spec):
+def check_operations(recipe, terminal=None):
+    """Prices are search metadata except for the reconstructed terminal circuit."""
+    operations = recipe["operations"]
+    require(type(operations) is list, "missing operations")
+    for op in operations:
+        if "costs" in op:
+            costs = op["costs"]
+            require(type(costs) is list and len(costs) == 3, "operation stage count")
+            for value in costs:
+                check.integer(value, "operation cost")
+        if op["op"] == "join":
+            check_operations(op["right"])
+    if terminal is not None:
+        require(operations and operations[-1].get("costs") == terminal, "terminal operation cost")
+
+
+def roots(recipe):
+    yield recipe["source"]
+    for op in recipe["operations"]:
+        if op["op"] == "join":
+            yield from roots(op["right"])
+
+
+def read_update(original):
+    """Read the second batch, whose parents can differ from its comparison rows."""
+    data = json.loads((ROOT/"recipes-1.1.json").read_bytes(), object_pairs_hook=check.object_pairs,
+                      parse_constant=check.bad_constant)
+    require(data["catalogue"] == REPO and data["revision"] == PIN, "update catalogue identity")
+    specs = data["results"]
+    require(type(data["count"]) is int and len(specs) == data["count"] > 0, "incomplete update")
+    previous = {s["file"]: s for s in original["results"]}
+    sources = data["sources"]
+    used = set()
+    for spec in specs:
+        key = spec["baseline"]
+        require(key == "x".join(map(str, spec["shape"])), "wrong comparison dimensions")
+        require(sources[key]["shape"] == spec["shape"] and sources[key]["kind"] == "schedule",
+                "expected scheduled comparison")
+        used.add(key)
+        check_operations(spec, spec["costs"])
+        for parent in roots(spec):
+            if parent in previous:
+                require(parent not in sources, "ambiguous starting file")
+            else:
+                used.add(parent)
+        require(spec["file"] not in previous, "overwrites earlier file")
+        require(spec["rank"] == sources[key]["rank"], "catalogue product count")
+        require(old_cost(spec, data, original) > sum(spec["costs"]), "no strict improvement")
+        require(len(spec["helpers"]) == 3 and type(spec["operations"]) is list, "missing recipe")
+    names = {s["file"] for s in specs}
+    require(len(names) == len(specs), "duplicate update file")
+    for spec in specs:
+        if "variant" in spec:
+            require(spec["variant"] == "alt" and "_alt_cn" in spec["file"]
+                    and spec["file"].replace("_alt_cn", "_cn") in names,
+                    "missing primary schedule")
+    require(used == set(sources), "incorrect update source list")
+    paths = set()
+    for key, src in sources.items():
+        shape = src["shape"]
+        require(len(shape) == 3 and all(type(d) is int and d > 0 for d in shape), "source shape")
+        fmt = "x".join(map(str, shape))
+        check.integer(src["rank"], "source rank", 1)
+        if src["kind"] == "integer":
+            check.integer(src["support"], "nonzero entries", 1)
+            check.integer(src["maximum"], "largest absolute coefficient", 2)
+            require("costs" not in src and "naive" not in src, "integer source has no ZT cost")
+            require(type(src["conversion"]) is list and src["conversion"], "missing conversion")
+        else:
+            check.integer(src["naive"], "source expanded cost")
+        path = Path(src["path"])
+        require(not path.is_absolute() and ".." not in path.parts and path.parts[0] == "schemes",
+                "invalid catalogue path")
+        require(path.as_posix() == src["path"] and path not in paths, "duplicate or unnormalized path")
+        paths.add(path)
+        require(key in (fmt, path.stem), "invalid source label")
+        require(src["url"] == f"https://github.com/{REPO}/blob/{PIN}/{path.as_posix()}", "source URL")
+        require(path.name.startswith(f"{fmt}_m{src['rank']}_"), "source filename")
+        if src["kind"] == "schedule":
+            require(path.name.endswith("_ZT_reduced.json"), "scheduled source name")
+            require(len(src["costs"]) == 3, "stage count")
+            for cost in src["costs"]:
+                check.integer(cost, "source cost")
+        elif src["kind"] == "integer":
+            require(path.name.endswith("_Z.json") and key == path.stem, "integer source name")
+        else:
+            require(src["kind"] == "dense" and path.name.endswith("_ZT.json"), "dense source name")
+            require("costs" not in src, "an expanded formula has no scheduled cost")
+        for field, size in (("blob", 40), ("sha256", 64)):
+            value = src[field]
+            require(len(value) == size and all(c in "0123456789abcdef" for c in value), field)
+    return data
+
+
+def old_cost(spec, data, original):
+    key = spec["baseline"]
+    prior = [s for s in original["results"] if s["baseline"] == key]
+    require(all(s["rank"] == spec["rank"] for s in prior), "earlier product count")
+    costs = [sum(data["sources"][key]["costs"])] + [sum(s["costs"]) for s in prior]
+    if key == "4x5x5":
+        outside = spec["outside"]
+        require(outside["rank"] == spec["rank"] == 76 and outside["costs"] == [62, 72, 117],
+                "outside comparison")
+        require(outside["url"] == "https://zenodo.org/records/24766114/files/"
+                "FmmWave2_4x5x5_cr251.lean", "outside source")
+        require(outside["sha256"] ==
+                "35407e9d40412c68e3ea8747c605e2c01dc5bb05ebd0ea6c8f451d9fcd70c2e4",
+                "outside digest")
+        costs.append(sum(outside["costs"]))
+    elif key == "4x4x8":
+        outside = spec["outside"]
+        require(outside["rank"] == spec["rank"] == 96 and outside["costs"] == [74, 93, 156],
+                "outside comparison")
+        require(outside["url"] == "https://zenodo.org/records/24739269/files/"
+                "WR_wave2_4x4x8_m96_cr323_ZT.json", "outside source")
+        require(outside["sha256"] ==
+                "fd3fc1fb1fb83f1e5f5e459016eb95e56fc70eca99ea01dcfd81bd355820fe27",
+                "outside digest")
+        costs.append(sum(outside["costs"]))
+    else:
+        require("outside" not in spec, "unrecognized comparison")
+    return min(costs)
+
+
+def check_one(raw, spec, *, update=False):
     name = spec["file"]
     require(sha(raw) == spec["sha256"], "file digest mismatch "+name)
     row = check.verify_bytes(raw, spec["shape"], spec["rank"], spec["costs"])
@@ -59,13 +184,19 @@ def check_one(raw, spec):
     require([row["map_sha256"][role] for role in "UVW"] == spec["map_sha256"], "maps "+name)
     require(all(t["binary_fresh_singleton_taps"] and not t["dead_fresh_indices"]
                 for t in row["stages"].values()), "gate activity or arity "+name)
+    if update:
+        check_operations(spec, spec["costs"])
+    marker = ""
+    if "variant" in spec:
+        require(update and spec["variant"] == "alt", "unknown alternative label")
+        marker = "_alt"
     expected = (f"{spec['baseline']}_m{row['rank']}_cr{row['cost']['total']}"
-                f"_cn{row['naive']}_ZT_reduced.json")
+                f"{marker}_cn{row['naive']}_ZT_reduced.json")
     require(name == expected, "filename disagrees with replay")
     return row
 
 
-def check_set(manifest, folder, verbose=True):
+def check_set(manifest, folder, verbose=True, original=None):
     specs = manifest["results"]
     require(type(manifest["count"]) is int and len(specs) == manifest["count"] > 0, "empty or incomplete set")
     files = {s["file"] for s in specs}
@@ -76,11 +207,12 @@ def check_set(manifest, folder, verbose=True):
     for spec in specs:
         name = spec["file"]
         require(Path(name).name == name, "unsafe name")
-        row = check_one((folder/name).read_bytes(), spec)
+        row = check_one((folder/name).read_bytes(), spec, update=original is not None)
         key = spec["baseline"]
         ref = manifest["sources"][key]
         require(ref["rank"] == row["rank"], "rank differs from catalogue")
-        old, new = sum(ref["costs"]), row["cost"]["total"]
+        old = old_cost(spec, manifest, original) if original else sum(ref["costs"])
+        new = row["cost"]["total"]
         require(new < old, "no price improvement")
         totals[key] += 1
         equations += row["identities_checked"]
@@ -89,9 +221,58 @@ def check_set(manifest, folder, verbose=True):
                   f"U/V/W {'/'.join(map(str, spec['costs'])):12}   expanded {row['naive']}")
     if verbose:
         print(f"{len(files)} files, {len(totals)} formats, {equations:,} integer coefficients checked")
-        print("Catalogue comparison uses the pinned prices in recipes.json. Run rebuild.py to check the source bytes.")
+
     return len(files), len(totals), equations
 
 
+def read_supplement():
+    """A separate published comparator, outside the catalogue additions table."""
+    data = json.loads((ROOT/"supplement.json").read_bytes(), object_pairs_hook=check.object_pairs,
+                      parse_constant=check.bad_constant)
+    require(data["catalogue"] == REPO and data["revision"] == PIN, "supplement catalogue identity")
+    require(set(data["sources"]) == {"3x3x7"}, "supplement source list")
+    src = data["sources"]["3x3x7"]
+    path = "schemes/known/stapleton/additions_reduced_ZT/3x3x7_m49_cr157_cn316_ZT_reduced.json"
+    require(src["path"] == path and src["url"] == f"https://github.com/{REPO}/blob/{PIN}/{path}",
+            "supplement source path")
+    require(src["shape"] == [3, 3, 7] and src["kind"] == "schedule" and src["rank"] == 49
+            and src["costs"] == [34, 49, 74] and src["naive"] == 316, "supplement parent")
+    spec, outside = data["result"], data["comparison"]
+    require(spec["shape"] == [3, 3, 14] and spec["baseline"] == outside["format"] == "3x3x14"
+            and spec["rank"] == outside["rank"] == 98 and spec["source"] == "3x3x7",
+            "supplement format")
+    require(spec["costs"] == [34, 98, 148] and spec["naive"] == 632 and "variant" not in spec,
+            "supplement price")
+    require(spec["operations"] == [dict(op="columns", parts=[list(range(7))]*2, costs=spec["costs"])],
+            "expected two copies")
+    require(outside["costs"] == [33, 115, 171] and outside["naive"] == 808
+            and outside["sha256"] ==
+            "f42d6985e3cf40fc681e0314db5928770d6a66699592ad8ec5c93e6b166a9b32"
+            and outside["blob"] == "0d917d1083bedfdaf9bfebf8318ec8e77fe7799f"
+            and outside["url"] == "https://github.com/numaro-tech/numaro-results/blob/"
+            "18629f19e605792b3cdd92a04b97040e150b8054/matrix-multiplication-additive-complexity/"
+            "records.json", "supplement comparison")
+    return data
+
+
+def check_supplement():
+    data = read_supplement()
+    spec = data["result"]
+    folder = ROOT/"schemes"/"supplement"
+    require({p.name for p in folder.iterdir()} == {spec["file"]}, "supplement roster")
+    row = check_one((folder/spec["file"]).read_bytes(), spec, update=True)
+    require(row["cost"]["total"] < sum(data["comparison"]["costs"]), "supplement price")
+    print(f"Supplement 3x3x14: 98 products, 280 additions, {row['identities_checked']:,} coefficients.")
+    return row
+
+
 if __name__ == "__main__":
-    check_set(read_manifest(), ROOT/"schemes")
+    first = read_manifest()
+    second = read_update(first)
+    first_count = check_set(first, ROOT/"schemes")
+    second_count = check_set(second, ROOT/"schemes"/"1.1", original=first)
+    formats = {s["baseline"] for batch in (first, second) for s in batch["results"]}
+    print(f"Catalogue batches: {first_count[0]+second_count[0]} schedules for {len(formats)} formats, "
+          f"{first_count[2]+second_count[2]:,} integer coefficients.")
+    check_supplement()
+    print("Comparisons use pinned prices. See METHODS.md for source replay.")
