@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite this dataset and the source schedules used in your work."
+type: dataset
+title: "SMRT fast matrix multiplication schemes"
+authors:
+  - family-names: Clark
+    given-names: Lane
+    orcid: "https://orcid.org/0009-0007-3752-2848"
+    website: "https://github.com/lclarko"
+version: "1.0.0"
+repository-code: "https://github.com/lclarko/smrt-fmm-schemes"
+url: "https://github.com/lclarko/smrt-fmm-schemes"
+license: MIT
+abstract: >-
+  Executable ternary matrix multiplication schedules for 27 formats,
+  with deterministic reconstruction recipes, source attribution and
+  independent integer verification. Each schedule reduces the addition
+  count at the product count of the specified catalogue entry.
+keywords:
+  - fast matrix multiplication
+  - additive complexity
+  - bilinear algorithms
+  - tensor decompositions
+  - arithmetic circuits
