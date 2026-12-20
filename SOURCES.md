@@ -1,5 +1,200 @@
 # Starting files and attribution
 
+## Version 1.1.0
+
+[Andrew Perminov’s catalogue](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/README.md#analyzed-schemes--data-sources) supplied the original input files. I use the catalogue’s contributor labels for the specific file. This assigns no priority to the earliest formula of that rank. Files under `schemes/results/` are credited to Andrew Perminov. The contributed files here are credited to [Joshua Stapleton](https://github.com/Joshua-Stapleton), [viftode4](https://github.com/viftode4), [Mizar-107](https://github.com/Mizar-107) and [minimumnz](https://github.com/minimumnz).
+
+### Which files led to each result?
+
+The comparison column points to the pinned table file. The starting files can be different formulas or different shapes. The last column summarizes the construction. The [second-batch recipes](recipes-1.1.json) preserve the precise order, including any preparation of both blocks. A link to [issue #33](https://github.com/dronperminov/FastMatrixMultiplication/issues/33) identifies an earlier schedule by Lane Clark. Its original inputs and attribution appear in the [first-batch section](#version-100) and [original recipes](recipes.json).
+
+| New file | Comparison | Starting files | Main steps |
+| --- | --- | --- | --- |
+| [2×3×7](schemes/1.1/2x3x7_m35_cr86_cn169_ZT_reduced.json) | S01 | S02 | column blocks |
+| [2×3×10 A](schemes/1.1/2x3x10_m50_cr118_cn246_ZT_reduced.json) | S02 | S02 | column blocks |
+| [2×3×10 B](schemes/1.1/2x3x10_m50_cr118_alt_cn246_ZT_reduced.json) | S02 | S04 | coordinate selection |
+| [2×3×11](schemes/1.1/2x3x11_m55_cr128_cn261_ZT_reduced.json) | S03 | S02 | column blocks |
+| [2×3×13](schemes/1.1/2x3x13_m65_cr150_cn323_ZT_reduced.json) | S04 | S02 | column blocks |
+| [2×3×14](schemes/1.1/2x3x14_m70_cr160_cn338_ZT_reduced.json) | S05 | S02 | column blocks |
+| [2×3×15](schemes/1.1/2x3x15_m75_cr170_cn353_ZT_reduced.json) | S06 | S02 | column blocks |
+| [2×4×5](schemes/1.1/2x4x5_m33_cr94_cn213_ZT_reduced.json) | S07 | S13 | flips, shears, sum exchanges, coordinate selection |
+| [2×4×6](schemes/1.1/2x4x6_m39_cr117_cn269_ZT_reduced.json) | S08 | [#33 2×4×10 at 201](schemes/2x4x10_m64_cr201_cn525_ZT_reduced.json) | coordinate selection, product elimination, shears, sum exchanges |
+| [2×4×7 A](schemes/1.1/2x4x7_m45_cr142_cn346_ZT_reduced.json) | S09 | S10 | flips, shears, sum exchanges, shared-cost search |
+| [2×4×7 B](schemes/1.1/2x4x7_m45_cr142_cn348_ZT_reduced.json) | S09 | S10 | flips, shears, sum exchanges, shared-cost search |
+| [2×4×8](schemes/1.1/2x4x8_m51_cr155_cn428_ZT_reduced.json) | S11 | S12 | common sums, flips, shears, sum exchanges |
+| [2×4×9](schemes/1.1/2x4x9_m58_cr184_cn508_ZT_reduced.json) | S14 | S17 | shears, sum exchanges, coordinate selection, flips |
+| [2×4×11](schemes/1.1/2x4x11_m70_cr224_cn647_ZT_reduced.json) | S15 | [#33 2×4×15 at 289](schemes/2x4x15_m96_cr289_cn743_ZT_reduced.json) | common sums, flips, shears, sum exchanges, coordinate selection |
+| [2×4×12](schemes/1.1/2x4x12_m77_cr218_cn625_ZT_reduced.json) | S16 | S12 + S21 + S24 | common sums, flips, shears, sum exchanges, block alignment, coordinate selection |
+| [2×4×14 A](schemes/1.1/2x4x14_m90_cr259_cn692_ZT_reduced.json) | S18 | S10 | flips, shears, sum exchanges, shared-cost search, column blocks |
+| [2×4×14 B](schemes/1.1/2x4x14_m90_cr259_cn696_ZT_reduced.json) | S18 | S10 | flips, shears, sum exchanges, shared-cost search, column blocks |
+| [2×4×15](schemes/1.1/2x4x15_m96_cr282_cn776_ZT_reduced.json) | S19 | S12 + S10 | common sums, flips, shears, sum exchanges, shared-cost search, block alignment, sign changes |
+| [2×4×16](schemes/1.1/2x4x16_m102_cr288_cn856_ZT_reduced.json) | S20 | S12 | common sums, flips, shears, sum exchanges, column blocks |
+| [2×5×5](schemes/1.1/2x5x5_m40_cr134_cn384_ZT_reduced.json) | S21 | S22 | flips, shears, sum exchanges, basis change |
+| [2×5×6](schemes/1.1/2x5x6_m47_cr172_cn401_ZT_reduced.json) | S23 | S24 | shears, sum exchanges |
+| [2×5×9](schemes/1.1/2x5x9_m71_cr272_cn739_ZT_reduced.json) | S25 | [#33 2×5×9 at 277](schemes/2x5x9_m71_cr277_cn778_ZT_reduced.json) | binary lift, sum exchanges, shears, flips |
+| [2×5×10](schemes/1.1/2x5x10_m79_cr307_cn923_ZT_reduced.json) | S26 | S26 | shears, basis change, sum exchanges, reversal, flips |
+| [2×5×11](schemes/1.1/2x5x11_m87_cr283_cn785_ZT_reduced.json) | S27 | S22 + S24 | flips, shears, sum exchanges, basis change, shared-cost search, block alignment |
+| [2×5×12](schemes/1.1/2x5x12_m94_cr306_cn802_ZT_reduced.json) | S28 | S24 | shears, sum exchanges, column blocks |
+| [2×6×9 A](schemes/1.1/2x6x9_m86_cr276_cn660_ZT_reduced.json) | S29 | S24 | shears, sum exchanges, coordinate selection, reorientation, column blocks, product elimination, flips |
+| [2×6×9 B](schemes/1.1/2x6x9_m86_cr276_cn667_ZT_reduced.json) | S29 | S24 | shears, sum exchanges, coordinate selection, reorientation, column blocks, product elimination, flips |
+| [2×6×10](schemes/1.1/2x6x10_m94_cr310_cn806_ZT_reduced.json) | S30 | S24 | shears, sum exchanges, coordinate selection, reorientation, column blocks |
+| [2×7×8](schemes/1.1/2x7x8_m88_cr372_cn891_ZT_reduced.json) | S31 | S31 | binary lift, shears, sum exchanges |
+| [2×8×8](schemes/1.1/2x8x8_m100_cr409_cn628_ZT_reduced.json) | S32 | [#33 2×8×8 at 410](schemes/2x8x8_m100_cr410_cn628_ZT_reduced.json) | sign changes, shared partial sums |
+| [3×3×8](schemes/1.1/3x3x8_m56_cr177_cn397_ZT_reduced.json) | S34 | S35 | integer conversion, common sums, flips, shears, basis change, sum exchanges |
+| [3×3×9](schemes/1.1/3x3x9_m63_cr203_cn481_ZT_reduced.json) | S36 | [#33 3×3×9 at 206](schemes/3x3x9_m63_cr206_cn389_ZT_reduced.json) | basis change |
+| [3×3×10](schemes/1.1/3x3x10_m69_cr255_cn672_ZT_reduced.json) | S37 | [#33 3×3×10 at 256](schemes/3x3x10_m69_cr256_cn623_ZT_reduced.json) | common sums, flips, shears, sum exchanges |
+| [3×4×4](schemes/1.1/3x4x4_m38_cr122_cn284_ZT_reduced.json) | S38 | S39 | shears, binary lift |
+| [3×4×6](schemes/1.1/3x4x6_m54_cr189_cn478_ZT_reduced.json) | S40 | S50 | shears, sum exchanges, coordinate selection, reorientation |
+| [3×4×7](schemes/1.1/3x4x7_m64_cr228_cn481_ZT_reduced.json) | S41 | S42 | flips, shears, sum exchanges, reversal |
+| [3×5×5](schemes/1.1/3x5x5_m58_cr200_cn546_ZT_reduced.json) | S43 | S44 | common sums, flips, shears, sum exchanges |
+| [3×5×7](schemes/1.1/3x5x7_m79_cr290_cn584_ZT_reduced.json) | S45 | S46 | common sums, flips, shears, sum exchanges |
+| [3×6×6](schemes/1.1/3x6x6_m82_cr301_cn1080_ZT_reduced.json) | S47 | S47 | flips, basis change, sum exchanges, sign changes, shears |
+| [3×6×7](schemes/1.1/3x6x7_m96_cr327_cn757_ZT_reduced.json) | S48 | S33 + S50 | shears, sum exchanges, coordinate selection, reorientation, block alignment, sign changes |
+| [3×6×8](schemes/1.1/3x6x8_m108_cr344_cn946_ZT_reduced.json) | S49 | S50 | shears, sum exchanges |
+| [3×7×7](schemes/1.1/3x7x7_m111_cr394_cn785_ZT_reduced.json) | S51 | S51 | common sums, flips, sum exchanges |
+| [3×7×8](schemes/1.1/3x7x8_m128_cr407_cn980_ZT_reduced.json) | S52 | S42 | flips, shears, sum exchanges, reversal, coordinate selection, reorientation, column blocks |
+| [4×4×7](schemes/1.1/4x4x7_m85_cr280_cn731_ZT_reduced.json) | S53 | S55 | common sums, flips, shears, coordinate selection, product elimination, sum exchanges |
+| [4×4×8](schemes/1.1/4x4x8_m96_cr322_cn876_ZT_reduced.json) | S54 | S54 | shears, sum exchanges, common sums, flips |
+| [4×4×10](schemes/1.1/4x4x10_m115_cr414_cn1207_ZT_reduced.json) | S56 | S57 | common sums, flips, shears, sum exchanges |
+| [4×5×5 A](schemes/1.1/4x5x5_m76_cr250_cn693_ZT_reduced.json) | S58 | S73 | common sums, flips, shears, sum exchanges, coordinate selection, reorientation |
+| [4×5×5 B](schemes/1.1/4x5x5_m76_cr250_cn706_ZT_reduced.json) | S58 | S72 | flips, shears, coordinate selection, sum exchanges |
+| [4×5×5 C](schemes/1.1/4x5x5_m76_cr250_cn711_ZT_reduced.json) | S58 | S70 | common sums, flips, shears, coordinate selection, sum exchanges |
+| [4×5×5 D](schemes/1.1/4x5x5_m76_cr250_cn739_ZT_reduced.json) | S58 | S71 | common sums, flips, shears, sum exchanges, coordinate selection, reorientation |
+| [4×5×6](schemes/1.1/4x5x6_m90_cr306_cn845_ZT_reduced.json) | S59 | S60 | shears, sum exchanges, sign changes |
+| [4×5×7](schemes/1.1/4x5x7_m104_cr354_cn959_ZT_reduced.json) | S61 | S62 | common sums, flips, shears, sum exchanges |
+| [4×5×8](schemes/1.1/4x5x8_m118_cr405_cn1175_ZT_reduced.json) | S63 | [#33 4×5×8 at 412](schemes/4x5x8_m118_cr412_cn1149_ZT_reduced.json) | coordinate selection, shears, flips, sum exchanges, sign changes |
+| [4×6×7](schemes/1.1/4x6x7_m123_cr432_cn1582_ZT_reduced.json) | S64 | S64 | common sums, flips, shears, sum exchanges, sign changes |
+| [4×7×7](schemes/1.1/4x7x7_m144_cr538_cn1697_ZT_reduced.json) | S65 | S65 | four-term replacement, flips, sum exchanges, shears |
+| [4×7×8](schemes/1.1/4x7x8_m161_cr599_cn2178_ZT_reduced.json) | S66 | S66 | sign changes, shears, sum exchanges |
+| [4×7×9](schemes/1.1/4x7x9_m187_cr649_cn2075_ZT_reduced.json) | S67 | S42 + S64 | flips, shears, sum exchanges, reversal, common sums, block alignment |
+| [4×8×8](schemes/1.1/4x8x8_m180_cr704_cn3034_ZT_reduced.json) | S68 | [#33 4×8×8 at 705](schemes/4x8x8_m180_cr705_cn3034_ZT_reduced.json) | sign changes |
+| [5×5×6](schemes/1.1/5x5x6_m110_cr378_cn1169_ZT_reduced.json) | S69 | S71 | common sums, flips, shears, sum exchanges |
+| [5×5×7](schemes/1.1/5x5x7_m127_cr444_cn1294_ZT_reduced.json) | S74 | S74 | sign changes, shears, sum exchanges |
+| [5×5×8](schemes/1.1/5x5x8_m144_cr509_cn1683_ZT_reduced.json) | S75 | S76 | common sums, flips, shears, sum exchanges, sign changes |
+| [5×5×12](schemes/1.1/5x5x12_m204_cr782_cn2496_ZT_reduced.json) | S77 | S77 | sign changes, sum exchanges, flips, shears |
+| [5×6×6](schemes/1.1/5x6x6_m130_cr458_cn1486_ZT_reduced.json) | S78 | S79 | flips, shears, sum exchanges |
+| [5×6×8](schemes/1.1/5x6x8_m170_cr616_cn2033_ZT_reduced.json) | S80 | [#33 5×6×8 at 623](schemes/5x6x8_m170_cr623_cn2033_ZT_reduced.json) | sign changes, reversal |
+| [5×7×7](schemes/1.1/5x7x7_m176_cr639_cn2193_ZT_reduced.json) | S81 | S81 | sign changes, sum exchanges |
+| [5×7×8](schemes/1.1/5x7x8_m204_cr784_cn2514_ZT_reduced.json) | S82 | [#33 5×7×8 at 794](schemes/5x7x8_m204_cr794_cn2514_ZT_reduced.json) | sign changes, reversal |
+| [5×8×8](schemes/1.1/5x8x8_m230_cr901_cn2855_ZT_reduced.json) | S83 | [#33 5×8×8 at 909](schemes/5x8x8_m230_cr909_cn2871_ZT_reduced.json) | flips, sum exchanges, sign changes, reversal, shears |
+| [6×6×7](schemes/1.1/6x6x7_m183_cr654_cn2140_ZT_reduced.json) | S84 | S85 | flips, sum exchanges, reversal |
+| [6×6×9](schemes/1.1/6x6x9_m225_cr828_cn5171_ZT_reduced.json) | S86 | S86 | binary lift, shears, sum exchanges |
+| [6×7×7](schemes/1.1/6x7x7_m212_cr778_cn2504_ZT_reduced.json) | S87 | [#33 6×7×7 at 788](schemes/6x7x7_m212_cr788_cn2474_ZT_reduced.json) | sign changes, flips, sum exchanges |
+| [6×7×8](schemes/1.1/6x7x8_m238_cr912_cn3003_ZT_reduced.json) | S88 | [#33 6×7×8 at 917](schemes/6x7x8_m238_cr917_cn3003_ZT_reduced.json) | sign changes, reversal |
+| [7×7×7](schemes/1.1/7x7x7_m250_cr969_cn2927_ZT_reduced.json) | S89 | S89 | sign changes, flips, sum exchanges |
+| [7×7×8](schemes/1.1/7x7x8_m278_cr1048_cn3828_ZT_reduced.json) | S90 | [#33 7×7×8 at 1079](schemes/7x7x8_m278_cr1079_cn3706_ZT_reduced.json) | sign changes, reversal, flips, shears, sum exchanges |
+| [7×8×8](schemes/1.1/7x8x8_m310_cr1213_cn4465_ZT_reduced.json) | S91 | [#33 7×8×8 at 1257](schemes/7x8x8_m310_cr1257_cn4241_ZT_reduced.json) | sign changes, flips, shears, sum exchanges, grouped sum changes |
+| [8×8×8](schemes/1.1/8x8x8_m343_cr1272_cn7230_ZT_reduced.json) | S92 | S92 | shears, sum exchanges, sign changes |
+
+### Catalogue inputs
+
+The IDs below are local to this table. Each link selects the exact bytes at `b764e5cabd3f215af00368b3f06a16319b82cae9`. For scheduled files the number after the dimensions is the executed price. A raw factor array has no executable price. The last column shows the first 16 hexadecimal digits of SHA-256. The manifest gives the complete hash, Git blob identity and stage data.
+
+| ID | Catalogue file | Contributor | Products | Use | SHA-256 prefix |
+| --- | --- | --- | ---: | --- | --- |
+| S01 | [2×3×7 87](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x3x7_m35_cr87_cn165_ZT_reduced.json) | Andrew Perminov | 35 | Comparison | `d778855a088c9dca` |
+| S02 | [2×3×10 119](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/2x3x10_m50_cr119_cn242_ZT_reduced.json) | viftode4 | 50 | Both | `11b6dfb946f76ad3` |
+| S03 | [2×3×11 131](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/2x3x11_m55_cr131_cn259_ZT_reduced.json) | viftode4 | 55 | Comparison | `046c034704b5a7d1` |
+| S04 | [2×3×13 151](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/2x3x13_m65_cr151_cn319_ZT_reduced.json) | viftode4 | 65 | Both | `123ab5458e1c0357` |
+| S05 | [2×3×14 162](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x3x14_m70_cr162_cn330_ZT_reduced.json) | Andrew Perminov | 70 | Comparison | `e1e99aac46159bdc` |
+| S06 | [2×3×15 171](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x3x15_m75_cr171_cn395_ZT_reduced.json) | Andrew Perminov | 75 | Comparison | `7e40f6e0e6dbcbc4` |
+| S07 | [2×4×5 99](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x4x5_m33_cr99_cn165_ZT_reduced.json) | Andrew Perminov | 33 | Comparison | `c6e7de7ab181419a` |
+| S08 | [2×4×6 124](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x4x6_m39_cr124_cn222_ZT_reduced.json) | Andrew Perminov | 39 | Comparison | `9363999b51ba7b1b` |
+| S09 | [2×4×7 144](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/2x4x7_m45_cr144_cn416_ZT_reduced.json) | Joshua Stapleton | 45 | Comparison | `be19cf77925195cc` |
+| S10 | [2×4×7 157](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x4x7_m45_cr157_cn345_ZT_reduced.json) | Andrew Perminov | 45 | Start | `d20380868b42c44f` |
+| S11 | [2×4×8 168](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/2x4x8_m51_cr168_cn415_ZT_reduced.json) | Joshua Stapleton | 51 | Comparison | `866e0b5d09f8c103` |
+| S12 | [2×4×8 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/ZT/2x4x8_m51_ZT.json) | Andrew Perminov | 51 | Start | `4d1116610dc4f9e6` |
+| S13 | [2×4×8 180](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x4x8_m51_cr180_cn436_ZT_reduced.json) | Andrew Perminov | 51 | Start | `f424decf50cfdd24` |
+| S14 | [2×4×9 193](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/2x4x9_m58_cr193_cn481_ZT_reduced.json) | Joshua Stapleton | 58 | Comparison | `bd0b8c9946e1c4c1` |
+| S15 | [2×4×11 226](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/mizar-107/2x4x11_m70_cr226_cn578_ZT_reduced.json) | Mizar-107 | 70 | Comparison | `17a20434efe666af` |
+| S16 | [2×4×12 231](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/minimumnz/2x4x12_m77_cr231_cn573_ZT_reduced.json) | minimumnz | 77 | Comparison | `e3aa5dbcef5d59a7` |
+| S17 | [2×4×13 272](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/2x4x13_m83_cr272_cn702_ZT_reduced.json) | Joshua Stapleton | 83 | Start | `4dbcd0896ce08549` |
+| S18 | [2×4×14 263](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x4x14_m90_cr263_cn832_ZT_reduced.json) | Andrew Perminov | 90 | Comparison | `aea4c324872f7fd3` |
+| S19 | [2×4×15 290](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/2x4x15_m96_cr290_cn736_ZT_reduced.json) | viftode4 | 96 | Comparison | `79296e5ea02808a7` |
+| S20 | [2×4×16 300](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x4x16_m102_cr300_cn830_ZT_reduced.json) | Andrew Perminov | 102 | Comparison | `1f4994c0e30943f4` |
+| S21 | [2×5×5 139](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x5x5_m40_cr139_cn295_ZT_reduced.json) | Andrew Perminov | 40 | Both | `c87cf5e3e43ca8f8` |
+| S22 | [2×5×5 145](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x5x5_m40_cr145_cn273_ZT_reduced.json) | Andrew Perminov | 40 | Start | `4c40618cd54b21fa` |
+| S23 | [2×5×6 173](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x5x6_m47_cr173_cn431_ZT_reduced.json) | Andrew Perminov | 47 | Comparison | `3d7896a6d9cd2a58` |
+| S24 | [2×5×6 181](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x5x6_m47_cr181_fv63_cn332_ZT_reduced.json) | Andrew Perminov | 47 | Start | `3fa1d3759dbc1fec` |
+| S25 | [2×5×9 290](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x5x9_m71_cr290_cn725_ZT_reduced.json) | Andrew Perminov | 71 | Comparison | `a276ed5225879fc0` |
+| S26 | [2×5×10 312](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/2x5x10_m79_cr312_cn898_ZT_reduced.json) | viftode4 | 79 | Both | `7bbf9adc012b12eb` |
+| S27 | [2×5×11 291](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/minimumnz/2x5x11_m87_cr291_cn726_ZT_reduced.json) | minimumnz | 87 | Comparison | `93b390983bc0da1f` |
+| S28 | [2×5×12 309](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x5x12_m94_cr309_cn862_ZT_reduced.json) | Andrew Perminov | 94 | Comparison | `40ef230f7e25b524` |
+| S29 | [2×6×9 281](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/2x6x9_m86_cr281_cn590_ZT_reduced.json) | Joshua Stapleton | 86 | Comparison | `32682aed787d35c5` |
+| S30 | [2×6×10 312](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/2x6x10_m94_cr312_cn866_ZT_reduced.json) | Andrew Perminov | 94 | Comparison | `ef2c2cd36d2fd186` |
+| S31 | [2×7×8 373](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/2x7x8_m88_cr373_cn885_ZT_reduced.json) | Joshua Stapleton | 88 | Both | `5c6c539b33cf5ed5` |
+| S32 | [2×8×8 413](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/2x8x8_m100_cr413_cn628_ZT_reduced.json) | Joshua Stapleton | 100 | Comparison | `27303cbb8bcd618c` |
+| S33 | [3×3×6 145](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x3x6_m42_cr145_cn369_ZT_reduced.json) | Andrew Perminov | 42 | Start | `710168404c9e621d` |
+| S34 | [3×3×8 179](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/3x3x8_m56_cr179_cn358_ZT_reduced.json) | Joshua Stapleton | 56 | Comparison | `702af79d9dc04ded` |
+| S35 | [3×3×8 integer factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/Z/3x3x8_m56_Z.json) | Andrew Perminov | 56 | Start | `ecc9c85ffa5ffb80` |
+| S36 | [3×3×9 209](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x3x9_m63_cr209_cn414_ZT_reduced.json) | Andrew Perminov | 63 | Comparison | `c41ad41d6501323f` |
+| S37 | [3×3×10 259](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x3x10_m69_cr259_cn620_ZT_reduced.json) | Andrew Perminov | 69 | Comparison | `41e5ac6db47fb20a` |
+| S38 | [3×4×4 123](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x4x4_m38_cr123_cn306_ZT_reduced.json) | Andrew Perminov | 38 | Comparison | `521e568897efedf2` |
+| S39 | [3×4×4 125](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x4x4_m38_cr125_cn224_ZT_reduced.json) | Andrew Perminov | 38 | Start | `96529b323ade49d0` |
+| S40 | [3×4×6 192](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/3x4x6_m54_cr192_cn392_ZT_reduced.json) | Joshua Stapleton | 54 | Comparison | `ac249b1fab501b4b` |
+| S41 | [3×4×7 229](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/3x4x7_m64_cr229_cn496_ZT_reduced.json) | Joshua Stapleton | 64 | Comparison | `b6628dce8a8ab78f` |
+| S42 | [3×4×7 233](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x4x7_m64_cr233_cn427_ZT_reduced.json) | Andrew Perminov | 64 | Start | `59f12164b3d18b8d` |
+| S43 | [3×5×5 207](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x5x5_m58_cr207_cn365_ZT_reduced.json) | Andrew Perminov | 58 | Comparison | `1fa917850981f7bf` |
+| S44 | [3×5×5 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/3x5x5_m58_506f8f6eb3be5c9dc28e5ed69a03660f55b50fc2_ZT.json) | Andrew Perminov | 58 | Start | `08d04ded2273abeb` |
+| S45 | [3×5×7 292](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/3x5x7_m79_cr292_cn586_ZT_reduced.json) | Joshua Stapleton | 79 | Comparison | `3df5e35f29a637a1` |
+| S46 | [3×5×7 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/3x5x7_m79_6fdc4c9f063006ae3fea03be11b73d7cc4a853f4_ZT.json) | Andrew Perminov | 79 | Start | `867d36a8b2527208` |
+| S47 | [3×6×6 310](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/3x6x6_m82_cr310_cn1046_ZT_reduced.json) | Joshua Stapleton | 82 | Both | `e590b0f056f4d5f4` |
+| S48 | [3×6×7 329](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x6x7_m96_cr329_cn694_ZT_reduced.json) | Andrew Perminov | 96 | Comparison | `8595e07a94e6c43b` |
+| S49 | [3×6×8 345](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x6x8_m108_cr345_cn796_ZT_reduced.json) | Andrew Perminov | 108 | Comparison | `85ea26660771a847` |
+| S50 | [3×6×8 357](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x6x8_m108_cr357_cn750_ZT_reduced.json) | Andrew Perminov | 108 | Start | `ac9c874311f9688d` |
+| S51 | [3×7×7 395](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/3x7x7_m111_cr395_cn790_ZT_reduced.json) | Joshua Stapleton | 111 | Both | `48628293cad24c33` |
+| S52 | [3×7×8 411](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/3x7x8_m128_cr411_cn812_ZT_reduced.json) | Andrew Perminov | 128 | Comparison | `ab8f00950bd355fd` |
+| S53 | [4×4×7 281](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x4x7_m85_cr281_cn690_ZT_reduced.json) | Joshua Stapleton | 85 | Comparison | `55a79b811e46f743` |
+| S54 | [4×4×8 330](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/4x4x8_m96_cr330_cn906_ZT_reduced.json) | Andrew Perminov | 96 | Both | `74fa23e83df9948f` |
+| S55 | [4×4×8 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/4x4x8_m96_b204445a223ad52c2444ea5094550b519bfbee0c_ZT.json) | Andrew Perminov | 96 | Start | `bcb4aa69092d790c` |
+| S56 | [4×4×10 418](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x4x10_m115_cr418_cn1038_ZT_reduced.json) | Joshua Stapleton | 115 | Comparison | `1f851cc1f711cd5f` |
+| S57 | [4×4×10 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/4x4x10_m115_31ddaebb0669d25010d9deefe01ed74a10f7e6a8_ZT.json) | Andrew Perminov | 115 | Start | `d03b688c20403ca0` |
+| S58 | [4×5×5 256](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/mizar-107/4x5x5_m76_cr256_cn673_ZT_reduced.json) | Mizar-107 | 76 | Comparison | `97744b3e4126701f` |
+| S59 | [4×5×6 313](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x5x6_m90_cr313_cn796_ZT_reduced.json) | Joshua Stapleton | 90 | Comparison | `c86d39dd93bf3d1e` |
+| S60 | [4×5×6 317](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/4x5x6_m90_cr317_cn767_ZT_reduced.json) | Andrew Perminov | 90 | Start | `df33ded739ab0844` |
+| S61 | [4×5×7 358](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x5x7_m104_cr358_cn1013_ZT_reduced.json) | Joshua Stapleton | 104 | Comparison | `047693bb2666a6cb` |
+| S62 | [4×5×7 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/4x5x7_m104_0b3b2fc9c4cbcfe3b316124a26f121639509f344_ZT.json) | Andrew Perminov | 104 | Start | `70792ba337c9b443` |
+| S63 | [4×5×8 413](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x5x8_m118_cr413_cn1128_ZT_reduced.json) | Joshua Stapleton | 118 | Comparison | `659c04c2bc4ba32a` |
+| S64 | [4×6×7 439](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x6x7_m123_cr439_cn1427_ZT_reduced.json) | Joshua Stapleton | 123 | Both | `d3e78f1314a63671` |
+| S65 | [4×7×7 545](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x7x7_m144_cr545_cn1637_ZT_reduced.json) | Joshua Stapleton | 144 | Both | `0a974b238396fca8` |
+| S66 | [4×7×8 603](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x7x8_m161_cr603_cn2174_ZT_reduced.json) | Joshua Stapleton | 161 | Both | `3153525fd454ffdc` |
+| S67 | [4×7×9 655](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/4x7x9_m187_cr655_cn1936_ZT_reduced.json) | Andrew Perminov | 187 | Comparison | `02db0394419cf0c5` |
+| S68 | [4×8×8 707](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/4x8x8_m180_cr707_cn3134_ZT_reduced.json) | Joshua Stapleton | 180 | Comparison | `e1b00bbfd84777bf` |
+| S69 | [5×5×6 381](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/5x5x6_m110_cr381_cn1092_ZT_reduced.json) | Joshua Stapleton | 110 | Comparison | `868354754dbb0b52` |
+| S70 | [5×5×6 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/5x5x6_m110_1056e9ea2524282d8caadb412b20aee608a93495_ZT.json) | Andrew Perminov | 110 | Start | `9a29843130fde0e7` |
+| S71 | [5×5×6 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/5x5x6_m110_abb17701a2ddac0e10f464f2b97154260937c5da_ZT.json) | Andrew Perminov | 110 | Start | `f443c6e68ab5cefe` |
+| S72 | [5×5×6 404](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/5x5x6_m110_cr404_cn1192_ZT_reduced.json) | Andrew Perminov | 110 | Start | `05bc9f42e0d7f919` |
+| S73 | [5×5×6 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/5x5x6_m110_eaa769e0d66025cdf5559cf3e8e69d20ac448e52_ZT.json) | Andrew Perminov | 110 | Start | `0a9c5313b6de5bb1` |
+| S74 | [5×5×7 450](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/5x5x7_m127_cr450_cn1277_ZT_reduced.json) | viftode4 | 127 | Both | `c8ec62432a6e3151` |
+| S75 | [5×5×8 514](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/5x5x8_m144_cr514_cn1670_ZT_reduced.json) | Andrew Perminov | 144 | Comparison | `a96043ccabf64114` |
+| S76 | [5×5×8 ZT factors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/serendipitous_base/5x5x8_m144_5ff40c55a0ffd2175b78a9bc772eb7c006ce2e97_ZT.json) | Andrew Perminov | 144 | Start | `7305c7b9beecaed2` |
+| S77 | [5×5×12 805](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/5x5x12_m204_cr805_cn2326_ZT_reduced.json) | Andrew Perminov | 204 | Both | `b93c410c2eb5a9c4` |
+| S78 | [5×6×6 462](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/5x6x6_m130_cr462_cn1427_ZT_reduced.json) | Joshua Stapleton | 130 | Comparison | `6b3605ffd9c295b0` |
+| S79 | [5×6×6 562](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/5x6x6_m130_cr562_fv250_cn1716_ZT_reduced.json) | Andrew Perminov | 130 | Start | `8f899e560b2d2976` |
+| S80 | [5×6×8 624](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/5x6x8_m170_cr624_cn2037_ZT_reduced.json) | Joshua Stapleton | 170 | Comparison | `2407ff3b4a4f07e2` |
+| S81 | [5×7×7 644](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/5x7x7_m176_cr644_cn2193_ZT_reduced.json) | Joshua Stapleton | 176 | Both | `ed537e8b406c3702` |
+| S82 | [5×7×8 797](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/5x7x8_m204_cr797_cn2526_ZT_reduced.json) | viftode4 | 204 | Comparison | `950d4bbfec70a853` |
+| S83 | [5×8×8 913](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/5x8x8_m230_cr913_cn2871_ZT_reduced.json) | viftode4 | 230 | Comparison | `e675d72896afa3da` |
+| S84 | [6×6×7 657](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/6x6x7_m183_cr657_cn2137_ZT_reduced.json) | viftode4 | 183 | Comparison | `17e1308bb42675cc` |
+| S85 | [6×6×7 664](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/6x6x7_m183_cr664_cn2175_ZT_reduced.json) | Andrew Perminov | 183 | Start | `66bf42b7e15c5c57` |
+| S86 | [6×6×9 852](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/6x6x9_m225_cr852_cn3804_ZT_reduced.json) | Joshua Stapleton | 225 | Both | `f138c606f0959c37` |
+| S87 | [6×7×7 792](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/6x7x7_m212_cr792_cn2471_ZT_reduced.json) | viftode4 | 212 | Comparison | `b1075ad2cd16d8b6` |
+| S88 | [6×7×8 918](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/6x7x8_m238_cr918_cn3003_ZT_reduced.json) | viftode4 | 238 | Comparison | `e62d1e3cad0f0fe2` |
+| S89 | [7×7×7 982](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/7x7x7_m250_cr982_cn2921_ZT_reduced.json) | Joshua Stapleton | 250 | Both | `169f889ff9e4e0da` |
+| S90 | [7×7×8 1090](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/7x7x8_m278_cr1090_cn3649_ZT_reduced.json) | viftode4 | 278 | Comparison | `3ef35178ef66c325` |
+| S91 | [7×8×8 1259](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/7x8x8_m310_cr1259_cn4235_ZT_reduced.json) | Joshua Stapleton | 310 | Comparison | `645304d79e2d0e83` |
+| S92 | [8×8×8 1304](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/8x8x8_m343_cr1304_cn6866_ZT_reduced.json) | Andrew Perminov | 343 | Both | `5000408133b2625e` |
+
+### Comparison circuits and prior work
+
+- I compared the new results against [my first 27 formats](https://github.com/dronperminov/FastMatrixMultiplication/issues/33), including both 2×6×9 formulas. Version 1.0.0 is pinned at [`3c13892bde41`](https://github.com/lclarko/smrt-fmm-schemes/tree/3c13892bde413d59df035aaa1de054e20813d6fe451516cd2dbca3db500bc8d5).
+- M. Drake Stapleton’s [4×4×8 at 323](https://zenodo.org/records/24739269) and [4×5×5 at 251](https://zenodo.org/records/24766114) set the stronger thresholds for those formats. I checked the published JSON and Lean data respectively. The submitted schedules for these two formats derive from the catalogue inputs above. Joshua Stapleton is a separate contributor.
+- I also checked M. Drake Stapleton’s [3×3×9 at 207](https://zenodo.org/records/24766104) and [3×3×10 at 258](https://zenodo.org/records/24766118). My first submission had already reached 206 and 256.
+- For 2×5×11, see [agunet’s contribution](https://github.com/dronperminov/FastMatrixMultiplication/issues/19) and [minimumnz’s later result](https://github.com/dronperminov/FastMatrixMultiplication/pull/21). For 3×6×7, see [viftode4’s block construction](https://github.com/dronperminov/FastMatrixMultiplication/issues/25). For 4×7×9, I used the 3+6 split discussed in [Mizar-107’s work](https://github.com/dronperminov/FastMatrixMultiplication/pull/22).
+- For the supplement I repeated [Joshua Stapleton’s 3×3×7 at 157](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/3x3x7_m49_cr157_cn316_ZT_reduced.json). [Numaro’s published data](https://github.com/numaro-tech/numaro-results/blob/18629f19e605792b3cdd92a04b97040e150b8054/matrix-multiplication-additive-complexity/records.json) supply the 319 comparison. [supplement.json](supplement.json) records the input and comparator identities separately. The outside comparison files are retrieved separately.
+
+## Version 1.0.0
+
 [Andrew Perminov's FastMatrixMultiplication catalogue](https://github.com/dronperminov/FastMatrixMultiplication/tree/b764e5cabd3f215af00368b3f06a16319b82cae9) supplies all the input JSONs. The table identifies the catalogue schedule and its contributor. It does not assign priority for the earliest decomposition of that rank. [Perminov explains the distinction between his results and contributed schedules](https://github.com/dronperminov/FastMatrixMultiplication/pull/24#issuecomment-7386858489). The catalogue [lists contributors](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/README.md#analyzed-schemes--data-sources), including [Joshua Stapleton](https://github.com/Joshua-Stapleton) and [viftode4](https://github.com/viftode4).
 
 The pinned [addition table](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/docs/additions.md) and [rank table](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/docs/ranks.md) define the comparisons. The table below contains 27 comparison schedules and three additional parents. The extra parents are 2×6×10 for the two 2×6×9 formulas, and 3×4×7 and 4×6×7 for the 4×7×9 construction. [RESULTS.md](RESULTS.md) identifies the inputs for each file. Full paths, Git blob identities, SHA-256 digests and per-stage costs are also in [recipes.json](recipes.json).
@@ -37,7 +232,7 @@ The pinned [addition table](https://github.com/dronperminov/FastMatrixMultiplica
 | [7×7×8](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/viftode4/7x7x8_m278_cr1090_cn3649_ZT_reduced.json) | viftode4 | 278 | 261 + 314 + 515 = 1090 | `3ef35178ef66c32502bac9225aac97d3eb7696e3718ffe8a84d116904f68d9a0` |
 | [7×8×8](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/known/stapleton/additions_reduced_ZT/7x8x8_m310_cr1259_cn4235_ZT_reduced.json) | Joshua Stapleton | 310 | 313 + 377 + 569 = 1259 | `645304d79e2d0e83499f56453e37a25c22d91af67b0b838f07732c01f419926d` |
 
-## Earlier work that informed the search
+### Earlier work that informed the first batch
 
 - [weihaoyang’s issue 23 and Perminov’s reply](https://github.com/dronperminov/FastMatrixMultiplication/issues/23#issuecomment-7358732683) motivated the focus on 3×3×10. I used [viftode4’s 2×5×10 result](https://github.com/dronperminov/FastMatrixMultiplication/issues/27) as a positive control. Starting from the [older 325-addition schedule](https://github.com/dronperminov/FastMatrixMultiplication/blob/20a379edd01eb1cb92edd61b268c62c39dff3747/schemes/results/addition_reduced_ZT/2x5x10_m79_cr325_cn957_ZT_reduced.json) alone, the search recovered the published 312 with seven flips. That result belongs to viftode4 and is excluded from this set.
 - For ordinary flips, see Manuel Kauers and Jakob Moosbauer, [*Flip Graphs for Matrix Multiplication*](https://arxiv.org/abs/2212.01175). I used rank-preserving signed flips, coordinated elementary basis changes and circuit transposition. See [Mizar-107’s description of shears, flips and block alignment](https://github.com/dronperminov/FastMatrixMultiplication/pull/22), [viftode4 on shared blocks](https://github.com/dronperminov/FastMatrixMultiplication/issues/25), [smaller repeated formats](https://github.com/dronperminov/FastMatrixMultiplication/issues/26), [signed flip search](https://github.com/dronperminov/FastMatrixMultiplication/issues/27) and [further 3×3×9 refinements](https://github.com/dronperminov/FastMatrixMultiplication/pull/28).

@@ -46,17 +46,17 @@ def plus(x, y, s):
     return [a+s*b for a, b in zip(x, y, strict=True)]
 
 
-def flip(rows, role, i, j, sign):
+def flip(rows, role, i, j, sign, *, bound=1):
     shared, first, second = (rows[(role+d) % 3] for d in range(3))
     polarity = 1 if shared[i] == shared[j] else -1
     require(shared[i] == [polarity*x for x in shared[j]], "unequal shared factors")
     first[i] = plus(first[i], first[j], sign)
     second[j] = plus(second[j], second[i], -sign*polarity)
     for row in [first[i], second[j]]:
-        require(max(map(abs, row)) == 1, "invalid flip result")
+        require(0 < max(map(abs, row)) <= bound, "invalid flip result")
 
 
-def shear(rows, shape, axis, i, j, sign):
+def shear(rows, shape, axis, i, j, sign, *, bound=1):
     # Apply L on the first incident leg and L^{-T} on the second.
     for leg in ((0, 2), (0, 1), (1, 2))[axis]:
         row_axis, col_axis = AXES[leg]
@@ -65,7 +65,7 @@ def shear(rows, shape, axis, i, j, sign):
             for t in range(width if axis == row_axis else height):
                 a, b = ((v*width+t if axis == row_axis else t*width+v) for v in (i, j))
                 row[a] += sign * row[b]
-                require(abs(row[a]) <= 1, "nonternary shear")
+                require(abs(row[a]) <= bound, "shear exceeds coefficient bound")
         i, j, sign = j, i, -sign
 
 
@@ -91,14 +91,15 @@ def project(rows, drop):
     return [[row for i, row in enumerate(leg) if i not in removed] for leg in (u, v, w)]
 
 
-def glue(block, parents, shape):
+def glue(block, parents, shape, parent_shapes=None):
     """Embed each term with signed relabelling on the common dimensions."""
     rows = [[], [], []]
     cut = block["axis"]
     for part, src in enumerate(block["parts"]):
         matrices = parents[src["source"]]
         perm = src["orientation"]  # old axis number for each destination axis
-        old = list(map(int, src["source"].split("x")))
+        old = (parent_shapes[part] if parent_shapes is not None
+               else list(map(int, src["source"].split("x"))))
         require(sorted(perm) == [0, 1, 2], "orientation")
         for role, (a, b) in enumerate(AXES):
             pair = tuple(sorted((perm[a], perm[b])))
@@ -224,7 +225,10 @@ def reverse(circuit):
 
 
 def build(spec, parents):
-    maps = factors(spec, parents)
+    return assemble(spec, factors(spec, parents))
+
+
+def assemble(spec, maps):
     u, v, wt = (stage(rows, extra) for rows, extra in zip(maps, spec["helpers"], strict=True))
     m, _, n = spec["shape"]
     r = spec["rank"]
@@ -243,6 +247,371 @@ def build(spec, parents):
     return (json.dumps(doc, ensure_ascii=True, indent=2, sort_keys=True) + "\n").encode("ascii")
 
 
+def tensor(terms):
+    """Sparse integer tensor, including cancellation of zero coefficients."""
+    values = defaultdict(int)
+    for u, v, t in terms:
+        for a, x in enumerate(u):
+            if x:
+                for b, y in enumerate(v):
+                    if y:
+                        for c, z in enumerate(t):
+                            if z:
+                                values[a, b, c] += x*y*z
+    return {index: v for index, v in values.items() if v}
+
+
+def validate_maps(rows, shape, r):
+    require(len(rows) == 3, "three factors")
+    for leg, (a, b) in zip(rows, AXES, strict=True):
+        require(len(leg) == r, "wrong term count")
+        for row in leg:
+            require(type(row) is list and len(row) == shape[a]*shape[b], "wrong term dimensions")
+            require(all(type(v) is int and v in (-1, 0, 1) for v in row) and any(row),
+                    "zero or nonternary factor")
+
+
+def dense(raw, source):
+    """Read one expanded U,V,W triple per product, with W in trace order."""
+    doc = parse(raw)
+    m, k, n = shape = source["shape"]
+    r = source["rank"]
+    require(doc["z2"] is False and type(doc["m"]) is int and doc["m"] == r, "dense source rank")
+    require(doc["n"] == shape and all(type(x) is int for x in doc["n"]), "dense dimensions")
+    rows = [doc[leg] for leg in "uvw"]
+    validate_maps(rows, shape, r)
+    rows[2] = [[t[j*m+i] for i in range(m) for j in range(n)] for t in rows[2]]
+    count = sum(sum(map(abs, v)) for leg in rows for v in leg)-2*r-m*n
+    require(count == source["naive"], "dense expanded count")
+    if "complexity" in doc:
+        require(type(doc["complexity"]) is int and doc["complexity"] == count, "dense declaration")
+    expected = {(i*k+l, l*n+j, i*n+j): 1 for i in range(m) for j in range(n) for l in range(k)}
+    require(tensor(zip(*rows, strict=True)) == expected, "invalid dense product tensor")
+    return rows
+
+
+def integer_source(raw, source):
+    """Authenticate an integral factorization and replay its conversion to ternary."""
+    doc = parse(raw)
+    m, k, n = shape = source["shape"]
+    rank = source["rank"]
+    require(doc["z2"] is False and type(doc["m"]) is int and doc["m"] == rank,
+            "integer source rank")
+    require(doc["n"] == shape and all(type(x) is int for x in doc["n"]), "integer dimensions")
+    rows = [doc[leg] for leg in "uvw"]
+    for leg, width in zip(rows, (m*k, k*n, n*m), strict=True):
+        require(type(leg) is list and len(leg) == rank, "integer term count")
+        for row in leg:
+            require(type(row) is list and len(row) == width and any(row)
+                    and all(type(x) is int for x in row), "integer factor")
+    rows[2] = [[t[j*m+i] for i in range(m) for j in range(n)] for t in rows[2]]
+    values = [abs(x) for leg in rows for row in leg for x in row if x]
+    require(len(values) == source["support"] and max(values) == source["maximum"] <= 48,
+            "integer support or magnitude")
+    # This field in the source counts nonzeros, with no charge for magnitudes.
+    require(type(doc["complexity"]) is int and doc["complexity"] == len(values)-2*rank-m*n,
+            "integer source declaration")
+    expected = {(i*k+h, h*n+j, i*n+j): 1 for i in range(m) for h in range(k) for j in range(n)}
+    require(tensor(zip(*rows, strict=True)) == expected, "integer source tensor")
+    apply_moves(rows, shape, source["conversion"], bound=48)
+    validate_maps(rows, shape, rank)
+    require(tensor(zip(*rows, strict=True)) == expected, "converted tensor")
+    return rows
+
+
+def assign_signs(rows, changes):
+    """Negate specified nonzero factor entries. Verify the entire signed identity."""
+    original = tensor(zip(*rows, strict=True))
+    negate_entries(rows, changes)
+    require(tensor(zip(*rows, strict=True)) == original, "sign changes broke tensor")
+
+
+def negate_entries(rows, changes):
+    require(type(changes) is list and len(changes) == 3 and any(changes), "sign changes")
+    for leg, updates in zip(rows, changes, strict=True):
+        require(type(updates) is list, "sign update list")
+        previous = -1
+        for slot, indices in updates:
+            require(type(slot) is int and previous < slot < len(leg), "sign slot")
+            require(type(indices) is list and indices and indices == sorted(set(indices)),
+                    "sign coordinates")
+            previous = slot
+            for i in indices:
+                require(type(i) is int and 0 <= i < len(leg[slot]) and abs(leg[slot][i]) == 1,
+                        "sign update outside support")
+                leg[slot][i] *= -1
+
+
+def signed_support(rows, shape, op):
+    """Check the binary path, then the signed factors over the integers."""
+    original = tensor(zip(*rows, strict=True))
+    for leg in rows:
+        for row in leg:
+            row[:] = [abs(v) for v in row]
+    for kind, axis, i, j in op["steps"]:
+        require(kind in ("flip", "shear") and all(type(k) is int for k in (axis, i, j))
+                and 0 <= axis < 3 and i != j, "invalid binary move")
+        bound = len(rows[0]) if kind == "flip" else shape[axis]
+        require(min(i, j) >= 0 and max(i, j) < bound, "binary move index")
+        if kind == "flip":
+            require(rows[axis][i] == rows[axis][j], "unequal binary factors")
+            for role, dest, src in [((axis+1) % 3, i, j), ((axis+2) % 3, j, i)]:
+                first, second = rows[role][dest], rows[role][src]
+                first[:] = [x ^ y for x, y in zip(first, second, strict=True)]
+                require(any(first), "zero binary factor")
+        else:
+            for role in ((0, 2), (0, 1), (1, 2))[axis]:
+                x, y = AXES[role]
+                width = shape[y]
+                for row in rows[role]:
+                    if x == axis:
+                        for t in range(width):
+                            row[i*width+t] ^= row[j*width+t]
+                    else:
+                        for t in range(shape[x]):
+                            row[t*width+i] ^= row[t*width+j]
+                i, j = j, i
+    negate_entries(rows, op["negative"])
+    require(tensor(zip(*rows, strict=True)) == original, "invalid signed lift")
+
+
+def load_sources(catalogue, manifest):
+    sources = {}
+    for key, src in manifest["sources"].items():
+        path = (catalogue/src["path"]).resolve()
+        require(path.is_relative_to(catalogue.resolve()), "source outside catalogue")
+        raw = path.read_bytes()
+        header = f"blob {len(raw)}".encode("ascii") + bytes([0])
+        require(digest(raw) == src["sha256"] and hashlib.sha1(header + raw).hexdigest() == src["blob"],
+                "source identity mismatch " + key)
+        if src["kind"] == "dense":
+            rows = dense(raw, src)
+        elif src["kind"] == "integer":
+            rows = integer_source(raw, src)
+        else:
+            report = check.verify_bytes(raw, src["shape"], src["rank"], src["costs"])
+            require(report["naive"] == src["naive"], "expanded price " + key)
+            rows = source_maps(raw)
+        sources[key] = src["shape"], rows
+    return sources
+
+
+def select(rows, shape, keep, axes):
+    """Restrict each axis, drop zero products in order and reorient the result."""
+    require(len(keep) == 3 and all(type(v) is int for v in axes) and sorted(axes) == [0, 1, 2],
+            "axis order")
+    for d, cols in zip(shape, keep, strict=True):
+        require(type(cols) is list and cols and len(cols) == len(set(cols)), "empty or repeated index")
+        require(all(type(x) is int and 0 <= x < d for x in cols), "selection out of range")
+    projected = []
+    for a, b in AXES:
+        i, j = axes[a], axes[b]
+        old = tuple(sorted((i, j)))
+        width = shape[old[1]]
+        positions = [u*width+v if i < j else v*width+u for u in keep[i] for v in keep[j]]
+        projected.append([[row[p] for p in positions] for row in rows[AXES.index(old)]])
+    live = [i for i, t in enumerate(zip(*projected, strict=True)) if all(map(any, t))]
+    require(live, "empty restriction")
+    return [len(keep[i]) for i in axes], [[leg[i] for i in live] for leg in projected]
+
+
+def columns(rows, shape, parts):
+    """Place selected column blocks side by side, with a common left input."""
+    m, k, _ = shape
+    n = sum(map(len, parts))
+    out = [[], [], []]
+    offset = 0
+    for cols in parts:
+        keep = [list(range(m)), list(range(k)), cols]
+        _, block = select(rows, shape, keep, [0, 1, 2])
+        out[0].extend(block[0])
+        for role, height in [(1, k), (2, m)]:
+            for row in block[role]:
+                aligned = [0]*(height*n)
+                for i in range(height):
+                    aligned[i*n+offset:i*n+offset+len(cols)] = row[i*len(cols):(i+1)*len(cols)]
+                out[role].append(aligned)
+        offset += len(cols)
+    return [m, k, n], out
+
+
+def replace_four(rows, shape, op):
+    slots, inserted = op["slots"], op["terms"]
+    require(len(slots) == len(set(slots)) == len(inserted) == 4, "four distinct slots")
+    require(all(type(t) is int and 0 <= t < len(rows[0]) for t in slots), "replacement index")
+    validate_maps(list(zip(*inserted, strict=True)), shape, 4)
+    removed = [[leg[t] for leg in rows] for t in slots]
+    require(tensor(removed) == tensor(inserted), "unequal four-term sums")
+    for t, term in zip(slots, inserted, strict=True):
+        for leg, v in zip(rows, term, strict=True):
+            leg[t] = v[:]
+    supports = {tuple(tuple(map(abs, v)) for v in term) for term in zip(*rows, strict=True)}
+    require(len(supports) == len(rows[0]), "binary collision after replacement")
+
+
+def basis(rows, shape, axis, a, b):
+    """Apply I + a b^t and its inverse transpose I - b a^t on incident legs."""
+    require(type(axis) is int and 0 <= axis < 3, "basis axis")
+    for vector in (a, b):
+        require(vector and len({i for i, _ in vector}) == len(vector), "basis support")
+        require(all(type(i) is int and 0 <= i < shape[axis] and
+                    type(s) is int and abs(s) == 1 for i, s in vector), "basis entries")
+    require({i for i, _ in a}.isdisjoint(i for i, _ in b), "overlapping basis supports")
+    for leg in ((0, 2), (0, 1), (1, 2))[axis]:
+        first, second = AXES[leg]
+        height, width = shape[first], shape[second]
+        step, stride, count = (width, 1, width) if axis == first else (1, width, height)
+        for row in rows[leg]:
+            for i in range(count):
+                base = stride*i
+                delta = sum(sign*row[base + step*j] for j, sign in b)
+                for j, sign in a:
+                    row[base + step*j] += sign*delta
+            require(max(map(abs, row)) == 1, "invalid basis result")
+        a, b = [(j, -sign) for j, sign in b], a
+
+
+def apply_moves(rows, shape, steps, *, bound=1):
+    for step in steps:
+        if step[0] == "basis":
+            require(bound == 1, "unsupported integer operation")
+            _, axis, a, b = step
+            basis(rows, shape, axis, a, b)
+            continue
+        kind, axis, i, j, sign = step
+        require(all(type(x) is int for x in (axis, i, j, sign)), "noninteger move")
+        require(0 <= axis < 3 and abs(sign) == 1 and i != j, "invalid move")
+        size = len(rows[0]) if kind == "flip" else shape[axis]
+        require(0 <= i < size and 0 <= j < size, "move index")
+        if kind == "flip":
+            flip(rows, axis, i, j, sign, bound=bound)
+        else:
+            require(kind == "shear", "unknown move")
+            shear(rows, shape, axis, i, j, sign, bound=bound)
+
+
+def eliminate(rows, op):
+    """Drop products using checked signed relations on the complementary pair."""
+    role, drop = op["role"], op["drop"]
+    require(type(role) is int and 0 <= role < 3, "invalid role")
+    size = len(rows[0])
+    require(drop and len(set(drop)) == len(drop) < size, "invalid drop list")
+    require(all(type(i) is int and 0 <= i < size for i in drop), "drop index")
+    other = [leg for j, leg in enumerate(rows) if j != role]
+    changed = [v[:] for v in rows[role]]
+    for t, sparse in zip(drop, op["relations"], strict=True):
+        rel = {}
+        for i, value in sparse:
+            require(type(i) is int and 0 <= i < size and i not in rel, "relation index")
+            require(type(value) is int and abs(value) == 1, "relation coefficient")
+            rel[i] = value
+        require(rel.get(t) == 1 and set(rel).intersection(drop) == {t}, "relation pivot")
+        left, right = other
+        for x in range(len(left[0])):
+            for y in range(len(right[0])):
+                require(sum(w*left[i][x]*right[i][y] for i, w in rel.items()) == 0,
+                        "pair dependence failed")
+        for i, w in rel.items():
+            if i != t:
+                changed[i] = plus(changed[i], rows[role][t], -w)
+    rows[role] = changed
+    return [[row for i, row in enumerate(leg) if i not in drop] for leg in rows]
+
+
+def join(shape, rows, op, sources):
+    """Join two verified blocks along the final axis with destination-indexed signs."""
+    right_shape, right = evaluate(op["right"], sources)
+    shapes = [shape, right_shape]
+    axes = op["orientations"]
+    require(len(axes) == 2 and all(sorted(p) == [0, 1, 2] and all(type(i) is int for i in p)
+                                   for p in axes), "block orientations")
+    left_dims, right_dims = [[s[i] for i in p] for s, p in zip(shapes, axes, strict=True)]
+    require(left_dims[:2] == right_dims[:2], "incompatible blocks")
+    m, k, split = left_dims
+    final = [m, k, split + right_dims[2]]
+    perm, signs = op["permutations"], op["signs"]
+    require(set(perm) == set(signs) == {"0", "1"}, "block axes")
+    for i, n in [("0", m), ("1", k)]:
+        require(sorted(perm[i]) == list(range(n)) and all(type(x) is int for x in perm[i]),
+                "block permutation")
+        require(len(signs[i]) == n and all(type(x) is int and abs(x) == 1 for x in signs[i]),
+                "block signs")
+    parts = [{"source": j, "orientation": p} for j, p in enumerate(axes)]
+    block = dict(axis=2, parts=parts, split=split, permutations=perm, signs=signs)
+    return final, glue(block, [rows, right], final, shapes)
+
+
+def evaluate(recipe, sources):
+    shape, start = sources[recipe["source"]]
+    rows = [[v[:] for v in leg] for leg in start]
+    for op in recipe["operations"]:
+        match op["op"]:
+            case "moves":
+                apply_moves(rows, shape, op["steps"])
+            case "signed-support":
+                signed_support(rows, shape, op)
+            case "signs":
+                assign_signs(rows, op["negate"])
+            case "select":
+                shape, rows = select(rows, shape, op["keep"], op["axes"])
+            case "columns":
+                shape, rows = columns(rows, shape, op["parts"])
+            case "join":
+                shape, rows = join(shape, rows, op, sources)
+            case "eliminate":
+                rows = eliminate(rows, op)
+            case "replace-four":
+                replace_four(rows, shape, op)
+            case _:
+                raise ValueError("unknown operation")
+        validate_maps(rows, shape, len(rows[0]))
+    return shape, rows
+
+
+def build_update(spec, sources):
+    verify.check_operations(spec, spec["costs"])
+    shape, rows = evaluate(spec, sources)
+    require(shape == spec["shape"], "wrong final orientation")
+    validate_maps(rows, shape, spec["rank"])
+    return assemble(spec, rows)
+
+
+def rebuild_update(catalogue, manifest, previous, earlier, emit):
+    sources = load_sources(catalogue, manifest)
+    for spec in previous["results"]:
+        name = spec["file"]
+        sources[name] = spec["shape"], source_maps(earlier[name])
+    if emit:
+        emit.mkdir(exist_ok=False)
+    names = set()
+    for spec in manifest["results"]:
+        name = spec["file"]
+        require(name not in names and Path(name).name == name, "duplicate or unsafe name")
+        data = build_update(spec, sources)
+        verify.check_one(data, spec, update=True)
+        require(sum(spec["costs"]) < verify.old_cost(spec, manifest, previous), "comparison")
+        if emit:
+            with (emit/name).open("xb") as f:
+                f.write(data)
+        names.add(name)
+        print("PASS", name, digest(data))
+    require(len(names) == manifest["count"], "update count")
+    print("Rebuilt", len(names), "files for 1.1 from", len(manifest["sources"]), "catalogue inputs.")
+
+
+def rebuild_supplement(catalogue, emit):
+    extra = verify.read_supplement()
+    spec = extra["result"]
+    data = build_update(spec, load_sources(catalogue, extra))
+    verify.check_one(data, spec, update=True)
+    if emit:
+        folder = emit/"supplement"
+        folder.mkdir(exist_ok=False)
+        with (folder/spec["file"]).open("xb") as f:
+            f.write(data)
+    print("Rebuilt supplement", spec["file"], digest(data))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalogue", type=Path, required=True, help="pinned catalogue checkout")
@@ -253,6 +622,7 @@ def main():
     if args.emit:
         args.emit.mkdir(exist_ok=False)
     inputs = {}
+    earlier = {}
     for name, s in manifest["sources"].items():
         path = args.catalogue/s["path"]
         require(path.resolve().is_relative_to(args.catalogue.resolve()), "source outside catalogue")
@@ -279,6 +649,7 @@ def main():
         data = build(spec, {s: source_maps(inputs[s]) for s in spec["parents"]})
         require(digest(data) == spec["sha256"], "rebuild mismatch "+name)
         verify.check_one(data, spec)
+        earlier[name] = data
         base = manifest["sources"][spec["baseline"]]
         require(sum(spec["costs"]) < sum(base["costs"]) and spec["rank"] == base["rank"], "comparison")
         require([move for step in spec["stages"] for move in step["steps"]] == spec["moves"],
@@ -289,6 +660,9 @@ def main():
                 f.write(data)
         print("PASS", name, digest(data))
     print("Rebuilt", len(names), "files from", len(inputs), "pinned inputs.")
+    update = verify.read_update(manifest)
+    rebuild_update(args.catalogue, update, manifest, earlier, args.emit/"1.1" if args.emit else None)
+    rebuild_supplement(args.catalogue, args.emit)
 
 
 if __name__ == "__main__":

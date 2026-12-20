@@ -1,6 +1,6 @@
 # Construction and verification
 
-[Results](RESULTS.md) · [Source schedules](SOURCES.md) · [Recipes](recipes.json)
+[Results](RESULTS.md) · [Source schedules](SOURCES.md) · [First recipes](recipes.json) · [New recipes](recipes-1.1.json) · [Supplement](supplement.json)
 
 ## Reproduce the files
 
@@ -22,7 +22,20 @@ diff -qr schemes ../rebuilt-schemes
 python3.15 -B compare.py --catalogue "$catalogue"
 ```
 
-The output directory must be new. Omit `--emit ../rebuilt-schemes` to check the rebuilt bytes in memory. A successful `diff` prints nothing. [rebuild.py](rebuild.py) reads 30 input files, checks their Git blob IDs and SHA-256 digests, executes their schedules and reconstructs all 28 outputs without reading `schemes/`. The recipes preserve the selected transformations and intermediate sums. Reproduction requires no search.
+The output directory must be new. Omit `--emit ../rebuilt-schemes` to check the rebuilt bytes in memory. A successful `diff` prints nothing. [rebuild.py](rebuild.py) checks the Git blob identity and SHA-256 of each input. It reconstructs the original 28 files from 30 sources, then the 75 new files using 92 catalogue inputs and any required earlier reconstructions. It also recreates the supplement. These sets share files. There are 98 distinct inputs in total. Reconstruction does not read `schemes/` or rerun an optimizer.
+
+### Optional outside comparisons
+
+To check the published programs that set the stronger baselines for 4×4×8 and 4×5×5, download [the 323 JSON](https://zenodo.org/records/24739269/files/WR_wave2_4x4x8_m96_cr323_ZT.json) and [the 251 Lean file](https://zenodo.org/records/24766114/files/FmmWave2_4x5x5_cr251.lean). For the separate 3×3×14 comparison use [Numaro’s records.json](https://github.com/numaro-tech/numaro-results/blob/18629f19e605792b3cdd92a04b97040e150b8054/matrix-multiplication-additive-complexity/records.json). With the three files in `../comparisons`, run
+
+```sh
+python3.15 -B compare.py --catalogue "$catalogue" \
+  --outside-448 ../comparisons/WR_wave2_4x4x8_m96_cr323_ZT.json \
+  --outside-455 ../comparisons/FmmWave2_4x5x5_cr251.lean \
+  --outside-3314 ../comparisons/records.json
+```
+
+Each option works independently. The comparison tool authenticates the files, parses the six lists in the Lean file as data, and checks the circuits over the integers. Numaro’s `Wt` program takes products as inputs and returns the direct output in trace order. The comparison checks it against the published coefficient arrays. The offline verifier uses pinned comparison prices and checks the distributed circuits.
 
 ## What counts as an addition
 
@@ -32,15 +45,39 @@ Each binary addition or subtraction costs one, including doubling. A sum of `s` 
 
 [check.py](check.py) expands each map and independently executes the saved gates on all elementary input pairs. It checks every output, including zeros. Bilinearity makes these `(mkn)²` integer comparisons sufficient for format `m×k×n`. [verify.py](verify.py) also checks the roster, file identities, factor hashes, dimensions, product counts and costs. In these outputs each new wire has two operands, each output tap has one signed reference and every gate is used.
 
+A reused wire may have an internal coefficient of magnitude greater than one. It is built from charged binary operations. The ternary restriction applies to the expanded product factors. In a trimmed circuit with every input active, transposing T to W costs `cost(T) + r − mn`. If T has g binary gates and r taps, its reverse distributes 2g + r contributions among g + mn active vertices. Summing one less than the number at each vertex gives the offset. The verifier counts the direct gates independently.
+
 ## How I obtained the schedules
 
 SMRT already supported exact projection, circuit refitting, signed replay, transposition and counting distinct linear forms up to sign. For this investigation I added a rectangular schedule reader and search routines that try changes to the factors and the intermediate sums. I used OpenAI Codex to help develop and run the search, check the results and prepare the verification tools.
 
-For a product indexed by `i`, write `Uᵢ` and `Vᵢ` for its input factors and `Tᵢ` for its contribution to the output. The rows of T are the columns of ordinary W. The following operations describe the paths recorded in [recipes.json](recipes.json).
+For a product indexed by `i`, write `Uᵢ` and `Vᵢ` for its input factors and `Tᵢ` for its contribution to the output. The rows of T are the columns of ordinary W. These operations are common to both batches.
 
 - **Flip.** If two factors in one role agree up to sign ε, with row i equal to ε times row j, let B and C be the next two roles cyclically in (U,V,T). Replace Bᵢ by Bᵢ + sBⱼ and Cⱼ by Cⱼ − sεCᵢ for s = ±1. The extra terms cancel.
 - **Shear.** The three dimensions have incident roles (U,T), (U,V) and (V,T). Add s times slice j to slice i on the first role. Subtract s times slice i from slice j on the second. The two transformations are inverse transposes.
 - **Circuit construction.** I retained useful intermediate sums and tried replacements while checking whether the required forms remained reachable. I also reversed and regrouped circuits with the factors fixed. For replay the recipe lists the selected intermediate vectors. The builder finds signed binary sums among these, the inputs and the targets in deterministic order. It transposes the trimmed T circuit to obtain W. The direct output cost includes the offset `r−mn`.
+
+### Version 1.1.0
+
+I tried table leaders, other files at the same product count, raw factor arrays, and earlier schedules including [issue #33](https://github.com/dronperminov/FastMatrixMultiplication/issues/33). I retained some ties and more expensive intermediate programs. A different set of sums can make the next operation cheaper. For example, I reached 255 for 3×3×10 after building another schedule from my earlier 256, taking five factor moves and then changing the circuit again. At 3×3×9 a simultaneous change of coordinates on the shared dimension lowered 206 to 203.
+
+The [recipe file](recipes-1.1.json) identifies the comparison in `baseline` and the actual starting object in `source`. A complete earlier filename refers to the reconstructed version 1.0.0 file. Other identifiers refer to entries in `sources`. The builder executes `operations` in order and uses the final `helpers` for U, V and T to construct binary gates. All slots, coordinates and axes are zero-based. These are deterministic reconstruction instructions. Intermediate prices and search settings document the search path. Only the terminal gate lists are reconstructed and priced as submissions.
+
+- **Basis changes.** A `basis` step uses two disjoint signed coordinate vectors a and b. Applying I + abᵀ to one incident role and I − baᵀ to the other preserves the contracted dimension because bᵀa = 0. A step can change three coordinates at once.
+- **Restrictions and products.** `select` keeps the listed coordinates, discards products with a zero factor and reorders the axes. In `eliminate`, the builder verifies each signed dependence between pairs of complementary factors. It uses the relation to absorb the dropped product into the remaining rows of the third role. For the two new 2×6×9 schedules I reoriented and doubled a 2×5×6 formula. From the resulting 2×6×10 I dropped column 4 for the file with expanded count 660 and column 9 for the one with expanded count 667. Each path then uses product elimination and flips.
+- **Blocks.** `columns` forms a horizontal concatenation of restrictions. For instance, the 2×3×7 recipe takes columns 0, 1, 2 and then 3, 4, 7, 8 from viftode4’s 2×3×10 schedule. The 2×4×16 file shares 22 left-input additions across two 2×4×8 blocks. Its cost is 22 + 2(59 + 74) = 288. A `join` builds a second recipe, orients both blocks and aligns the shared input by signed permutations. Each permutation sends an original coordinate to its destination. The sign is indexed by that destination.
+- **Integer sources.** The 3×3×8 parent is a general integer formula with coefficients of magnitude up to three. The nine steps in its `conversion` change the formula into ternary factors. The builder verifies both tensors and then constructs the submitted circuit. These are changes made when deriving the formula. The submitted gates operate directly on ordinary inputs.
+- **Changing signs.** A `signs` operation records which nonzero factor entries to negate. I solved for signs on factor entries and on operands of intermediate sums, then looked for reusable directions and removable gates. If h terms cover a coefficient with desired value d, exactly (h−d)/2 terms must be negative. The parity of this number gives a linear constraint on the sign bits. I also checked the full integer condition.
+- **Binary proposals.** A `signed-support` operation first applies flips and shears modulo two and then assigns the recorded negative entries. I used the next binary digit of a signed sum modulo four to constrain signs, including possible even intermediate entries. In some cases I kept two stages and constructed the third separately. The builder compares the entire integer tensor before and after the signed lift. Only the final signed circuit counts. For instance, on 2×5×9 a binary proposal cost 272. The initial signed reconstruction cost 275. Further signed operations reached 272.
+- **Four-term replacements.** On 4×7×7 I replaced the products at slots 109, 131, 13, 104, then made other moves before replacing slots 110, 131, 57, 63. Each `replace-four` lists the complete four new triples in slot order. The checker sums the four old and four new integer tensors separately and requires exact equality. It checks the ternary factors and absence of a repeated binary triple. The two substitutions together with the other recorded moves and regrouping give 130 + 160 + 248 = 538. The original cost was 545.
+
+For **7×8×8**, I revisited a 1,215-addition circuit with the factors fixed. I removed groups of intermediate sums and looked for short signed derivations of the missing targets. I charged a shared sum once in each candidate circuit, then pruned any unused sums. Replacing six intermediate directions by five reduced U from 302 to 301. Replacing three by two reduced V from 366 to 365. Direct W still costs 547. The recipe records these as two circuit changes without factor moves. The final helper lists reconstruct the result without repeating the search.
+
+For **2×8×8**, 64 inputs and 48 required V forms can be obtained before computing the remaining 20 forms. Their input coordinates split into 26 independent groups for this first set of forms. I computed short expressions within each group and tested common sums for pairs of remaining outputs. With the new signing, the separate expressions cost 106 additions. Sharing between five disjoint pairs saves seven, including a benefit of one at slots 16 and 84. The V circuit therefore costs 48 + 106 − 7 = 147. Earlier sharing at those two slots gave no net saving against the separate expressions. Regrouping W for reconstruction keeps all maps and stage costs unchanged.
+
+The search settings on individual operations record the seeds and applicable limits, including CPU budgets, pass limits, search depth and width, sampled moves, allowed excess cost and stopping prices. A zero sample cap on the ordinary walks allows all legal moves in that step. The numeric mode selects a combination of move types and circuit operations. The explicit lists of operations, signed factors and retained sums suffice for reconstruction without the search engine or any random choices.
+
+### Version 1.0.0
 
 For **2×4×15**, one flip on terms 14 and 3 produced two input forms already available up to sign. SMRT’s existing refitter removed one U gate and reached 289 additions. For **2×8×8, 3×7×8, 5×8×8 and 6×7×8**, only the cost of V decreased. All three ordered factor arrays stayed identical to the source.
 
@@ -54,7 +91,7 @@ For the search settings, `stages` records the selected path, including the seeds
 
 ## Compare the decompositions
 
-[compare.py](compare.py) compares each schedule with the catalogue file for the **same format**, even when the construction starts from another format. Counting each format once, four retain the ordered factors, seven admit an explicit change of basis and sixteen are inequivalent under the action below.
+[compare.py](compare.py) compares each schedule with the pinned file for the same format. It also compares later files with prior versions and one another, and checks outside programs when supplied. A starting formula and a comparison formula can be different.
 
 Reshape the factors into matrices of sizes m×k, k×n and m×n. For invertible rational matrices A, B and D of sizes m, k and n, apply
 
@@ -65,6 +102,18 @@ Tᵢ  ↦  A⁻ᵀ Tᵢ D⁻¹
 ```
 
 Allow a common permutation of product terms and nonzero rational rescalings of the three factors of each term whose product is one. The three roles stay fixed. Comparisons do not cover exchanges of roles or arbitrary tensor symmetries.
+
+The program reports identical arrays directly. A reported basis change is backed by an explicit transformation. For example, the 2×6×9 file with expanded count 660 includes nine shears in `to_catalogue`. The checker applies them to the new arrays and verifies agreement with the catalogue up to a term permutation and consistent signs.
+
+To separate two formulas, the checker compares invariant data. Invertible transformations preserve the ranks of each term’s three matrices and the multiplicities of their directions. They preserve vanishing of UᵢVⱼ, VᵢTⱼᵀ and TᵢᵀUⱼ because the middle transformations cancel. Product permutations only reorder the counts. For rank-one factors the row and column spaces are lines, so the number of distinct lines and linear dependence of any three are preserved under the corresponding common change of coordinates. One difference suffices under this action. Matching tests alone leave the question unresolved.
+
+For 6×6×9, take one nonzero column from each rank-one U matrix and identify proportional columns. Each formula gives 18 distinct lines in six dimensions. Of the 816 unordered triples of lines, 15 are linearly dependent in the catalogue formula and 18 in the new one. The checker computes these counts by integer elimination. It tests triples on sets of up to 30 lines. The difference separates the two formulas even though their term ranks and pairwise zero counts agree.
+
+For 4×7×8, there are 12,390 ordered pairs with UᵢVⱼ = 0 in the table and 12,514 in the new formula. The rank-one U factors also span 26 distinct row lines in the table and 25 in the new formula.
+
+### First-batch comparisons
+
+Counting each format in the original batch once, four retain the ordered factors, seven admit a change of basis and sixteen are inequivalent under the action above.
 
 The checker first compares the ordered arrays. For the seven basis changes it then applies just the recorded shears and checks every resulting entry. This also works for 4×4×6, whose two intervening flips have no net effect on the final arrays.
 
