@@ -142,6 +142,87 @@ def read_update(original):
     return data
 
 
+def read_latest(first, second):
+    """Bind each 1.2 recipe to its cheapest 1.1 file or a new catalogue row."""
+    data = json.loads((ROOT/"recipes-1.2.json").read_bytes(), object_pairs_hook=check.object_pairs,
+                      parse_constant=check.bad_constant)
+    require(data["catalogue"] == REPO and data["revision"] == PIN, "1.2 catalogue identity")
+    specs, sources = data["results"], data["sources"]
+    require(type(specs) is list and data["count"] == len(specs) == 45, "1.2 schedule count")
+    require(type(data["count"]) is int and len(sources) == 13, "1.2 catalogue source count")
+    previous = {s["file"]: s for s in second["results"]}
+    earlier = {s["baseline"] for batch in (first, second) for s in batch["results"]}
+    names = {s["file"] for batch in (first, second) for s in batch["results"]}
+    require(not (earlier & sources.keys()), "catalogue row already covered")
+    for label, ref in sources.items():
+        dims = ref["shape"]
+        require(len(dims) == 3 and all(type(d) is int and d > 0 for d in dims)
+                and label == "x".join(map(str, dims)), "1.2 source dimensions")
+        check.integer(ref["rank"], "source rank", 1)
+        check.integer(ref["naive"], "expanded price")
+        require(ref["kind"] == "schedule" and len(ref["costs"]) == 3, "scheduled source")
+        for cost in ref["costs"]:
+            check.integer(cost, "source cost")
+        path = Path(ref["path"])
+        require(not path.is_absolute() and ".." not in path.parts and path.parts[0] == "schemes"
+                and path.as_posix() == ref["path"], "1.2 source path")
+        require(path.name.startswith(f"{label}_m{ref['rank']}_")
+                and path.name.endswith("_ZT_reduced.json"), "1.2 source filename")
+        require(ref["url"] == f"https://github.com/{REPO}/blob/{PIN}/{path.as_posix()}", "source URL")
+        for field, length in (("blob", 40), ("sha256", 64)):
+            value = ref[field]
+            require(len(value) == length and all(c in "0123456789abcdef" for c in value), field)
+
+    references = {}
+    savings = Counter()
+    for spec in specs:
+        key, parent = spec["baseline"], spec["source"]
+        require(key not in references and key == "x".join(map(str, spec["shape"])), "duplicate or wrong format")
+        name = spec["file"]
+        require(name not in names and Path(name).name == name and "variant" not in spec, "1.2 filename")
+        names.add(name)
+        if key in sources:
+            require(parent == key, "wrong catalogue parent")
+            ref = sources[key]
+            group = "new"
+        else:
+            require(parent in previous and previous[parent]["baseline"] == key, "wrong 1.1 parent")
+            ref = previous[parent]
+            prices = [sum(s["costs"]) for s in previous.values() if s["baseline"] == key]
+            require(sum(ref["costs"]) == min(prices), "cheaper 1.1 schedule available")
+            group = "revised"
+        require(ref["rank"] == spec["rank"] and ref["shape"] == spec["shape"], "format or rank changed")
+        difference = sum(ref["costs"]) - sum(spec["costs"])
+        require(difference > 0, "no strict improvement " + key)
+        savings[group] += difference
+        references[key] = ref
+        check_operations(spec, spec["costs"])
+        ops = spec["operations"]
+        require(len(ops) == 1 and ops[0]["op"] == "entries", "expected one factor edit")
+        m, k, n = spec["shape"]
+        changes, helpers, ordered = ops[0]["changes"], spec["helpers"], spec.get("ordered", {})
+        require(type(ordered) is dict and ordered.keys() <= set("uvw"), "unknown ordered stage")
+        require(len(changes) == len(helpers) == 3, "three edited factors required")
+        for i, (role, width) in enumerate(zip("uvw", (m*k, k*n, m*n), strict=True)):
+            edits = changes[i]
+            require(type(edits) is list and len(edits) == spec["rank"] and
+                    all(type(line) is str and len(line) == width and set(line) <= set(".0+-")
+                        for line in edits), "invalid factor edit")
+            require(type(helpers[i]) is list, "invalid helpers")
+            if role in ordered:
+                pairs = ordered[role]
+                require(not helpers[i] and type(pairs) is list and len(pairs) == spec["costs"][i],
+                        "ambiguous ordered stage")
+                start = spec["rank"] if role == "w" else width
+                for j, pair in enumerate(pairs):
+                    require(type(pair) is list and len(pair) == 2 and
+                            all(type(v) is int and 1 <= abs(v) <= start+j for v in pair),
+                            "invalid signed operand")
+    require(sources.keys() <= references.keys(), "unused 1.2 source")
+    require(savings == {"new": 15, "revised": 129}, "1.2 savings")
+    return data, references
+
+
 def old_cost(spec, data, original):
     key = spec["baseline"]
     prior = [s for s in original["results"] if s["baseline"] == key]
@@ -196,7 +277,7 @@ def check_one(raw, spec, *, update=False):
     return row
 
 
-def check_set(manifest, folder, verbose=True, original=None):
+def check_set(manifest, folder, verbose=True, original=None, references=None):
     specs = manifest["results"]
     require(type(manifest["count"]) is int and len(specs) == manifest["count"] > 0, "empty or incomplete set")
     files = {s["file"] for s in specs}
@@ -209,9 +290,10 @@ def check_set(manifest, folder, verbose=True, original=None):
         require(Path(name).name == name, "unsafe name")
         row = check_one((folder/name).read_bytes(), spec, update=original is not None)
         key = spec["baseline"]
-        ref = manifest["sources"][key]
+        ref = (references if references is not None else manifest["sources"])[key]
         require(ref["rank"] == row["rank"], "rank differs from catalogue")
-        old = old_cost(spec, manifest, original) if original else sum(ref["costs"])
+        old = (old_cost(spec, manifest, original) if original and references is None
+               else sum(ref["costs"]))
         new = row["cost"]["total"]
         require(new < old, "no price improvement")
         totals[key] += 1
@@ -271,8 +353,10 @@ if __name__ == "__main__":
     second = read_update(first)
     first_count = check_set(first, ROOT/"schemes")
     second_count = check_set(second, ROOT/"schemes"/"1.1", original=first)
-    formats = {s["baseline"] for batch in (first, second) for s in batch["results"]}
-    print(f"Catalogue batches: {first_count[0]+second_count[0]} schedules for {len(formats)} formats, "
-          f"{first_count[2]+second_count[2]:,} integer coefficients.")
+    latest, references = read_latest(first, second)
+    third_count = check_set(latest, ROOT/"schemes"/"1.2", original=second, references=references)
+    formats = {s["baseline"] for batch in (first, second, latest) for s in batch["results"]}
+    print(f"Catalogue batches: {first_count[0]+second_count[0]+third_count[0]} schedules for {len(formats)} formats, "
+          f"{first_count[2]+second_count[2]+third_count[2]:,} integer coefficients.")
     check_supplement()
     print("Comparisons use pinned prices. See METHODS.md for source replay.")
