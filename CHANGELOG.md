@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Added [45 schedules](RESULTS.md#version-120) at unchanged product counts. The 13 new formats save 15 additions and the 32 improvements on version 1.1.0 save 129.
+- Included a 49-product [4×4×4 schedule](schemes/1.2/4x4x4_m49_cr155_cn458_ZT_reduced.json) with 155 additions, split 40 + 41 + 74.
+- Added [deterministic recipes](recipes-1.2.json) and extended verification, reconstruction and comparison. Preserved every earlier schedule, recipe and the separate supplement byte for byte.
+
 ## 1.1.0
 
 - Added [75 schedules for 68 catalogue formats](RESULTS.md), including 47 additional formats and 21 further reductions on version 1.0.0. The total saving against the strongest checked prior prices is 430 additions.

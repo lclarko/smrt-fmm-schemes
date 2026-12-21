@@ -1,6 +1,6 @@
 # Construction and verification
 
-[Results](RESULTS.md) · [Source schedules](SOURCES.md) · [First recipes](recipes.json) · [New recipes](recipes-1.1.json) · [Supplement](supplement.json)
+[Results](RESULTS.md) · [Source schedules](SOURCES.md) · [First recipes](recipes.json) · [1.1 recipes](recipes-1.1.json) · [1.2 recipes](recipes-1.2.json) · [Supplement](supplement.json)
 
 ## Reproduce the files
 
@@ -22,7 +22,7 @@ diff -qr schemes ../rebuilt-schemes
 python3.15 -B compare.py --catalogue "$catalogue"
 ```
 
-The output directory must be new. Omit `--emit ../rebuilt-schemes` to check the rebuilt bytes in memory. A successful `diff` prints nothing. [rebuild.py](rebuild.py) checks the Git blob identity and SHA-256 of each input. It reconstructs the original 28 files from 30 sources, then the 75 new files using 92 catalogue inputs and any required earlier reconstructions. It also recreates the supplement. These sets share files. There are 98 distinct inputs in total. Reconstruction does not read `schemes/` or rerun an optimizer.
+The output directory must be new. Omit `--emit ../rebuilt-schemes` to check the rebuilt bytes in memory. A successful `diff` prints nothing. [rebuild.py](rebuild.py) checks the Git blob identity and SHA-256 of each input. It reconstructs the original 28 files from 30 sources, then the 75 files in version 1.1.0 using 92 catalogue inputs and earlier reconstructions. It uses 32 of the rebuilt 1.1 files and 13 further catalogue inputs for version 1.2.0. It also recreates the supplement. These sets share files. There are 111 distinct catalogue inputs in total. Reconstruction does not read `schemes/` or rerun an optimizer.
 
 ### Optional outside comparisons
 
@@ -39,7 +39,7 @@ Each option works independently. The comparison tool authenticates the files, pa
 
 ## What counts as an addition
 
-For each of the `r` products, U and V supply linear forms in the entries of the two inputs. W combines the products into the output. The expanded factors have coefficients in {−1, 0, 1}. All indexing starts at zero. The JSON stores output `C[i,j]` at position `j*m+i`. The checker converts this order to ordinary row order.
+For each of the `r` products, U and V supply linear forms in the entries of the two inputs. W combines the products into the output. The expanded factors have coefficients in {−1, 0, 1}. Schedule indices start at zero. The JSON stores output `C[i,j]` at position `j*m+i`. The checker converts this order to ordinary row order.
 
 Each binary addition or subtraction costs one, including doubling. A sum of `s` signed operands costs `s−1`. Copies, signs and reuse are free. Products are counted separately. The reported circuits take ordinary matrix entries as inputs and return ordinary output entries. Any changes of basis are incorporated into the charged gates.
 
@@ -51,11 +51,19 @@ A reused wire may have an internal coefficient of magnitude greater than one. It
 
 SMRT already supported exact projection, circuit refitting, signed replay, transposition and counting distinct linear forms up to sign. For this investigation I added a rectangular schedule reader and search routines that try changes to the factors and the intermediate sums. I used OpenAI Codex to help develop and run the search, check the results and prepare the verification tools.
 
-For a product indexed by `i`, write `Uᵢ` and `Vᵢ` for its input factors and `Tᵢ` for its contribution to the output. The rows of T are the columns of ordinary W. These operations are common to both batches.
+For a product indexed by `i`, write `Uᵢ` and `Vᵢ` for its input factors and `Tᵢ` for its contribution to the output. The rows of T are the columns of ordinary W. I used the following operations across the collection.
 
 - **Flip.** If two factors in one role agree up to sign ε, with row i equal to ε times row j, let B and C be the next two roles cyclically in (U,V,T). Replace Bᵢ by Bᵢ + sBⱼ and Cⱼ by Cⱼ − sεCᵢ for s = ±1. The extra terms cancel.
 - **Shear.** The three dimensions have incident roles (U,T), (U,V) and (V,T). Add s times slice j to slice i on the first role. Subtract s times slice i from slice j on the second. The two transformations are inverse transposes.
-- **Circuit construction.** I retained useful intermediate sums and tried replacements while checking whether the required forms remained reachable. I also reversed and regrouped circuits with the factors fixed. For replay the recipe lists the selected intermediate vectors. The builder finds signed binary sums among these, the inputs and the targets in deterministic order. It transposes the trimmed T circuit to obtain W. The direct output cost includes the offset `r−mn`.
+- **Circuit construction.** I retained useful intermediate sums and tried replacements while checking whether the required forms remained reachable. I also reversed and regrouped circuits with the factors fixed. For stages reconstructed from helper vectors, the builder finds signed binary sums among the helpers, inputs and targets in deterministic order. In this case it transposes the trimmed T circuit to obtain W, with the offset `r−mn`. Version 1.2.0 also supports the explicit gate order described below.
+
+### Version 1.2.0
+
+For these 45 schedules I changed the product factors and the intermediate sums used to compute them. For example, the 4×4×4 circuit uses a two-level construction based on seven products for 2×2 multiplication. For 2×5×7 and 2×7×7 I exchanged a rank-one product in a basis and recomputed the sums shared across the altered factors. The [source table](SOURCES.md#version-120) distinguishes the formulas I used from the files that anchor reconstruction.
+
+The [recipes](recipes-1.2.json) describe how to reconstruct the selected results. For a new format, start with its pinned catalogue schedule. For an improved format, start with the named schedule from version 1.1.0. Expand the factors in product order. The three edit lists correspond to U, V and the transposed output map T. Each string has one character per coefficient in row-major order. A dot keeps the coefficient. The characters `+`, `-` and `0` set it to 1, −1 or 0.
+
+For 38 schedules, the edited factors and listed helper forms suffice to reproduce every gate using the existing deterministic assembly order. Seven schedules record a different gate order on one or more stages. Each pair in `ordered` specifies the signed operands of one binary gate. Within these pairs alone, the absolute value is the wire index **plus one**, so both signs of wire zero are available. Inputs come first, followed by earlier gate outputs. For an ordered W stage the inputs are products and the pairs describe the direct output circuit. The builder derives each final tap by matching its required linear form up to sign. It checks the resulting bytes, integer coefficients and costs.
 
 ### Version 1.1.0
 
@@ -91,7 +99,7 @@ For the search settings, `stages` records the selected path, including the seeds
 
 ## Compare the decompositions
 
-[compare.py](compare.py) compares each schedule with the pinned file for the same format. It also compares later files with prior versions and one another, and checks outside programs when supplied. A starting formula and a comparison formula can be different.
+[compare.py](compare.py) compares each schedule with the pinned file for the same format. For version 1.2.0 it also compares each revised format with the specific version 1.1.0 schedule used to rebuild it. Version 1.1.0 includes comparisons with earlier schedules, alternatives and the outside programs when supplied. A starting formula and a comparison formula can be different.
 
 Reshape the factors into matrices of sizes m×k, k×n and m×n. For invertible rational matrices A, B and D of sizes m, k and n, apply
 
@@ -107,9 +115,9 @@ The program reports identical arrays directly. A reported basis change is backed
 
 To separate two formulas, the checker compares invariant data. Invertible transformations preserve the ranks of each term’s three matrices and the multiplicities of their directions. They preserve vanishing of UᵢVⱼ, VᵢTⱼᵀ and TᵢᵀUⱼ because the middle transformations cancel. Product permutations only reorder the counts. For rank-one factors the row and column spaces are lines, so the number of distinct lines and linear dependence of any three are preserved under the corresponding common change of coordinates. One difference suffices under this action. Matching tests alone leave the question unresolved.
 
-For 6×6×9, take one nonzero column from each rank-one U matrix and identify proportional columns. Each formula gives 18 distinct lines in six dimensions. Of the 816 unordered triples of lines, 15 are linearly dependent in the catalogue formula and 18 in the new one. The checker computes these counts by integer elimination. It tests triples on sets of up to 30 lines. The difference separates the two formulas even though their term ranks and pairwise zero counts agree.
+For 6×6×9, take one nonzero column from each rank-one U matrix and identify proportional columns. Each formula gives 18 distinct lines in six dimensions. Of the 816 unordered triples of lines, 15 are linearly dependent in the catalogue formula and 18 in the version 1.1.0 formula. The checker computes these counts by integer elimination. It tests triples on sets of up to 30 lines. The difference separates the two formulas even though their term ranks and pairwise zero counts agree.
 
-For 4×7×8, there are 12,390 ordered pairs with UᵢVⱼ = 0 in the table and 12,514 in the new formula. The rank-one U factors also span 26 distinct row lines in the table and 25 in the new formula.
+For 4×7×8, there are 12,390 ordered pairs with UᵢVⱼ = 0 in the table and 12,514 in both versions 1.1.0 and 1.2.0. The rank-one U factors span 26 distinct row lines in the table, 25 in the 599-addition schedule from version 1.1.0 and 26 in the 598-addition schedule from version 1.2.0.
 
 ### First-batch comparisons
 

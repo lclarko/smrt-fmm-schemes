@@ -286,6 +286,27 @@ def compare_update(catalogue, outside_448=None, outside_455=None):
     print(f"Compared {second['count']} additional schedules for {len(seen)} formats.")
 
 
+def compare_latest(catalogue):
+    """Compare the latest files to the pinned table and their immediate predecessors."""
+    first = verify.read_manifest()
+    second = verify.read_update(first)
+    latest, references = verify.read_latest(first, second)
+    table = {**second["sources"], **latest["sources"]}
+    subset = {s["baseline"]: table[s["baseline"]] for s in latest["results"]}
+    known = rebuild.load_sources(catalogue, {"sources": subset})
+    for spec in latest["results"]:
+        name, key, parent = spec["file"], spec["baseline"], spec["source"]
+        raw = (verify.ROOT/"schemes"/"1.2"/name).read_bytes()
+        verify.check_one(raw, spec, update=True)
+        new = rebuild.source_maps(raw)
+        print(f"{name} vs catalogue ", *update_relation(known[key][1], new, spec))
+        if parent != key:
+            data = (verify.ROOT/"schemes"/"1.1"/parent).read_bytes()
+            verify.check_one(data, references[key], update=True)
+            print(f"{name} vs {parent} ", *update_relation(rebuild.source_maps(data), new, spec))
+    print(f"Compared {len(latest['results'])} schedules for 1.2.")
+
+
 def compare_supplement(path):
     """Replay the deposited straight-line programs and check their supplied matrices."""
     extra = verify.read_supplement()
@@ -335,5 +356,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     compare(args.catalogue)
     compare_update(args.catalogue, args.outside_448, args.outside_455)
+    compare_latest(args.catalogue)
     if args.outside_3314:
         compare_supplement(args.outside_3314)

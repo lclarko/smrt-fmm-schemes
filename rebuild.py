@@ -230,11 +230,15 @@ def build(spec, parents):
 
 def assemble(spec, maps):
     u, v, wt = (stage(rows, extra) for rows, extra in zip(maps, spec["helpers"], strict=True))
+    return encode_schedule(spec, maps, (u, v, reverse(wt)))
+
+
+def encode_schedule(spec, maps, programs):
     m, _, n = spec["shape"]
     r = spec["rank"]
     naive = sum(sum(map(abs, row)) for leg in maps for row in leg)-2*r-m*n
     doc = dict(n=spec["shape"], m=r, z2=False, complexity=dict(naive=naive, reduced=sum(spec["costs"])))
-    for name, (_, gates, taps), charged in zip("uvw", (u, v, reverse(wt)), spec["costs"], strict=True):
+    for name, (_, gates, taps), charged in zip("uvw", programs, spec["costs"], strict=True):
         require(len(gates) == charged, "wrong gate count")
         if name == "w":
             taps = [taps[i*n+j] for j in range(n) for i in range(m)]
@@ -583,20 +587,87 @@ def rebuild_update(catalogue, manifest, previous, earlier, emit):
         sources[name] = spec["shape"], source_maps(earlier[name])
     if emit:
         emit.mkdir(exist_ok=False)
-    names = set()
+    rebuilt = {}
     for spec in manifest["results"]:
         name = spec["file"]
-        require(name not in names and Path(name).name == name, "duplicate or unsafe name")
+        require(name not in rebuilt and Path(name).name == name, "duplicate or unsafe name")
         data = build_update(spec, sources)
         verify.check_one(data, spec, update=True)
         require(sum(spec["costs"]) < verify.old_cost(spec, manifest, previous), "comparison")
         if emit:
             with (emit/name).open("xb") as f:
                 f.write(data)
-        names.add(name)
+        rebuilt[name] = data
         print("PASS", name, digest(data))
-    require(len(names) == manifest["count"], "update count")
-    print("Rebuilt", len(names), "files for 1.1 from", len(manifest["sources"]), "catalogue inputs.")
+    require(len(rebuilt) == manifest["count"], "update count")
+    print("Rebuilt", len(rebuilt), "files for 1.1 from", len(manifest["sources"]), "catalogue inputs.")
+    return rebuilt
+
+
+def ordered_stage(rows, pairs):
+    """Replay signed one-based operands and recover the taps from the required rows."""
+    width = len(rows[0])
+    wires = [tuple(int(i == j) for j in range(width)) for i in range(width)]
+    gates = []
+    for pair in pairs:
+        require(len(pair) == 2 and all(type(v) is int and 1 <= abs(v) <= len(wires) for v in pair),
+                "invalid ordered operands")
+        gate = [(abs(v)-1, 1 if v > 0 else -1) for v in pair]
+        (a, x), (b, y) = gate
+        wires.append(tuple(x*u + y*v for u, v in zip(wires[a], wires[b], strict=True)))
+        gates.append(gate)
+    index = {tuple(sign*x for x in vec): (i, sign)
+             for i, vec in enumerate(wires) for sign in (1, -1)}
+    require(len(index) == 2*len(wires), "zero or repeated wire direction")
+    require(all(tuple(row) in index for row in rows), "missing tap in ordered stage")
+    return width, gates, [index[tuple(row)] for row in rows]
+
+
+def build_latest(spec, initial):
+    """Apply a factor edit in product order, then synthesize the three circuit stages."""
+    rows = [[row[:] for row in leg] for leg in initial]
+    edit, = spec["operations"]
+    require(edit["op"] == "entries", "expected factor edit")
+    for leg, changes in zip(rows, edit["changes"], strict=True):
+        for row, patch in zip(leg, changes, strict=True):
+            require(len(row) == len(patch), "wrong edit width")
+            for j, symbol in enumerate(patch):
+                if symbol != ".":
+                    value = {"+": 1, "-": -1, "0": 0}[symbol]
+                    require(row[j] != value, "redundant edit")
+                    row[j] = value
+    validate_maps(rows, spec["shape"], spec["rank"])
+    programs = []
+    ordered = spec.get("ordered", {})
+    for role, leg, extra in zip("uvw", rows, spec["helpers"], strict=True):
+        if role in ordered:
+            require(not extra, "extra helpers on an ordered stage")
+            targets = list(zip(*leg, strict=True)) if role == "w" else leg
+            circuit = ordered_stage(targets, ordered[role])
+        else:
+            circuit = stage(leg, extra)
+            if role == "w":
+                circuit = reverse(circuit)
+        programs.append(circuit)
+    return encode_schedule(spec, rows, programs)
+
+
+def rebuild_latest(catalogue, first, second, rebuilt, emit):
+    latest, _ = verify.read_latest(first, second)
+    sources = load_sources(catalogue, latest)
+    if emit:
+        emit.mkdir(exist_ok=False)
+    for spec in latest["results"]:
+        key = spec["source"]
+        initial = sources[key][1] if key in sources else source_maps(rebuilt[key])
+        data = build_latest(spec, initial)
+        verify.check_one(data, spec, update=True)
+        if emit:
+            with (emit/spec["file"]).open("xb") as f:
+                f.write(data)
+        print("PASS", spec["file"], digest(data))
+    print("Rebuilt", latest["count"], "files for 1.2 from 1.1 schedules and",
+          len(sources), "catalogue inputs.")
 
 
 def rebuild_supplement(catalogue, emit):
@@ -661,7 +732,8 @@ def main():
         print("PASS", name, digest(data))
     print("Rebuilt", len(names), "files from", len(inputs), "pinned inputs.")
     update = verify.read_update(manifest)
-    rebuild_update(args.catalogue, update, manifest, earlier, args.emit/"1.1" if args.emit else None)
+    rebuilt = rebuild_update(args.catalogue, update, manifest, earlier, args.emit/"1.1" if args.emit else None)
+    rebuild_latest(args.catalogue, manifest, update, rebuilt, args.emit/"1.2" if args.emit else None)
     rebuild_supplement(args.catalogue, args.emit)
 
 
