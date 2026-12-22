@@ -1,5 +1,9 @@
 # Starting files and attribution
 
+## Research examples
+
+The [six-term graft](examples/4x4x4-six-term-graft/) starts at the 56-product intermediate decomposition in Andrew Perminov’s [nearest path](https://github.com/dronperminov/flip-graph-paths/blob/8e8c5f9be66633fca53b2bfa7b2ff5735c4dad74/data/paths/4x4x4/4x4x4_m49_ZT_nearest.json). The 156-addition programs in the FastMatrixMultiplication catalogue and PLinOpt serve as comparison inputs. The [source instructions](examples/4x4x4-six-term-graft/#check-the-public-sources) pin all five files used in the optional replay.
+
 ## Version 1.2.0
 
 The middle column credits the catalogue inputs behind each construction, including work inherited from earlier versions. The last column gives the exact template for [deterministic reconstruction](METHODS.md#version-120). For 32 improvements it links to the earlier file in this repository. For the 13 new formats it links to the original comparison file. The [recipes](recipes-1.2.json) pin these 13 catalogue templates by path, Git blob and SHA-256.

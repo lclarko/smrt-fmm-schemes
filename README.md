@@ -33,6 +33,10 @@ The [proof and executable checker](certificates/4x4x4_m49_cr155_cn458_ZT/) use e
 python3.15 -I -S -B certificates/4x4x4_m49_cr155_cn458_ZT/verify.py
 ```
 
+## Selected research examples
+
+The [six-term graft example](examples/4x4x4-six-term-graft/) reaches 156 additions at 49 products with a decomposition inequivalent to two published 156-addition references. It includes a reproducible construction and a test you can run on your own schedule. [Research examples](examples/) are separate from the release totals.
+
 ## Verify the files
 
 Run from the root with Python 3.15. The tools use the standard library. Verification works offline without SMRT or the catalogue.
@@ -42,7 +46,7 @@ shasum -a 256 -c SHA256SUMS
 python3.15 -B verify.py
 ```
 
-The verifier executes every circuit on all pairs of elementary inputs and recounts the additions. It checks 5,604,688 integer coefficients across the catalogue batches and 15,876 for the separate example. To inspect a single file, run
+The release verifier executes the catalogue batches and the 3×3×14 supplement on all pairs of elementary inputs and recounts the additions. It checks 5,604,688 integer coefficients across the batches and 15,876 for the supplement. Each research example has its own verification command. To inspect a single file, run
 
 ```sh
 python3.15 -B check.py schemes/1.2/4x4x4_m49_cr155_cn458_ZT_reduced.json

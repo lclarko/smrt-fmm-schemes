@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added a [worked six-term graft](examples/4x4x4-six-term-graft/) with a 156-addition schedule for 4×4×4, deterministic reconstruction and a rational inequivalence test. The [examples](examples/) are excluded from the release totals.
 - Added a [proof and checker](certificates/4x4x4_m49_cr155_cn458_ZT/) showing that 155 additions are optimal for the three fixed maps of the 49-product 4×4×4 schedule.
 
 ## 1.2.0
