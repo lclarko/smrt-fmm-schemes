@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a [proof and checker](certificates/4x4x4_m49_cr155_cn458_ZT/) showing that 155 additions are optimal for the three fixed maps of the 49-product 4×4×4 schedule.
+
 ## 1.2.0
 
 - Added [45 schedules](RESULTS.md#version-120) at unchanged product counts. The 13 new formats save 15 additions and the 32 improvements on version 1.1.0 save 129.
