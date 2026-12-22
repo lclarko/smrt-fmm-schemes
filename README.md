@@ -23,6 +23,16 @@ All final factors have coefficients in {−1, 0, 1} over the integers. Each bina
 
 The collection now contains **148 schedules for 87 catalogue formats**. The [first batch](RESULTS.md#version-100) and [second batch](RESULTS.md#version-110) remain available byte for byte. A [separate 3×3×14 example](RESULTS.md#separate-3x3x14-comparison) costs 280 additions at 98 products and is excluded from the catalogue totals.
 
+## Optimality certificates
+
+For the [49-product 4×4×4 schedule](schemes/1.2/4x4x4_m49_cr155_cn458_ZT_reduced.json), **155 additions are necessary and sufficient** for its three fixed integer linear maps in ordinary coordinates. The two input maps require 40 and 41 additions and the output map requires 74. Whether a different decomposition can use fewer additions remains open.
+
+The [proof and executable checker](certificates/4x4x4_m49_cr155_cn458_ZT/) use elementary linear algebra and finite checks. Run the certificate separately from the repository root with
+
+```sh
+python3.15 -I -S -B certificates/4x4x4_m49_cr155_cn458_ZT/verify.py
+```
+
 ## Verify the files
 
 Run from the root with Python 3.15. The tools use the standard library. Verification works offline without SMRT or the catalogue.
