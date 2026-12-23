@@ -1,6 +1,6 @@
 # Construction and verification
 
-[Results](RESULTS.md) · [Source schedules](SOURCES.md) · [First recipes](recipes.json) · [1.1 recipes](recipes-1.1.json) · [1.2 recipes](recipes-1.2.json) · [Supplement](supplement.json)
+[Results](RESULTS.md) · [Source schedules](SOURCES.md) · [First recipes](recipes.json) · [1.1 recipes](recipes-1.1.json) · [1.2 recipes](recipes-1.2.json) · [1.3 recipe](recipes-1.3.json) · [Supplement](supplement.json)
 
 ## Reproduce the files
 
@@ -22,7 +22,7 @@ diff -qr schemes ../rebuilt-schemes
 python3.15 -B compare.py --catalogue "$catalogue"
 ```
 
-The output directory must be new. Omit `--emit ../rebuilt-schemes` to check the rebuilt bytes in memory. A successful `diff` prints nothing. [rebuild.py](rebuild.py) checks the Git blob identity and SHA-256 of each input. It reconstructs the original 28 files from 30 sources, then the 75 files in version 1.1.0 using 92 catalogue inputs and earlier reconstructions. It uses 32 of the rebuilt 1.1 files and 13 further catalogue inputs for version 1.2.0. It also recreates the supplement. These sets share files. There are 111 distinct catalogue inputs in total. Reconstruction does not read `schemes/` or rerun an optimizer.
+The output directory must be new. Omit `--emit ../rebuilt-schemes` to check the rebuilt bytes in memory. A successful `diff` prints nothing. [rebuild.py](rebuild.py) checks the Git blob identity and SHA-256 of each input. It reconstructs the original 28 files from 30 sources, then the 75 files in version 1.1.0 using 92 catalogue inputs and earlier reconstructions. It uses 32 of the rebuilt 1.1 files and 13 further catalogue inputs for version 1.2.0. The 1.3 recipe uses the rebuilt 4×4×4 file from 1.2.0 and requires no additional catalogue input. The builder also recreates the supplement. These sets share files. There are 111 distinct catalogue inputs in total. Reconstruction does not read `schemes/` or rerun an optimizer.
 
 ### Optional outside comparisons
 
@@ -56,6 +56,14 @@ For a product indexed by `i`, write `Uᵢ` and `Vᵢ` for its input factors and 
 - **Flip.** If two factors in one role agree up to sign ε, with row i equal to ε times row j, let B and C be the next two roles cyclically in (U,V,T). Replace Bᵢ by Bᵢ + sBⱼ and Cⱼ by Cⱼ − sεCᵢ for s = ±1. The extra terms cancel.
 - **Shear.** The three dimensions have incident roles (U,T), (U,V) and (V,T). Add s times slice j to slice i on the first role. Subtract s times slice i from slice j on the second. The two transformations are inverse transposes.
 - **Circuit construction.** I retained useful intermediate sums and tried replacements while checking whether the required forms remained reachable. I also reversed and regrouped circuits with the factors fixed. For stages reconstructed from helper vectors, the builder finds signed binary sums among the helpers, inputs and targets in deterministic order. In this case it transposes the trimmed T circuit to obtain W, with the offset `r−mn`. Version 1.2.0 also supports the explicit gate order described below.
+
+### Unreleased
+
+For [8×8×8](schemes/1.3/8x8x8_m343_cr1256_cn7258_ZT_reduced.json) I used a Kronecker product. The [recipe](recipes-1.3.json) gives the seven outer rows for each of U, V and T in row-major order. Pair each outer product with all 49 products of the [4×4×4 schedule](schemes/1.2/4x4x4_m49_cr155_cn458_ZT_reduced.json) in their original order. In each role the coefficient at position `(4i + a, 4j + b)` is the outer coefficient at `(i, j)` times the inner coefficient at `(a, b)`. This gives 343 products in ordinary coordinates.
+
+The first circuit for these factors cost 1,260 additions. I found a useful intermediate sum for T by examining alternative seven-product blocks, then saved another addition in V by rebuilding sums that could be formed in several ways. Starting at 1,258, I used a beam of width three to try temporary changes of basis and rewire the circuits. I kept the cheaper U and V circuits from separate runs after checking that both computed the original ordered maps.
+
+The three maps require 313, 313 and 316 distinct non-input directions up to sign. The recipe supplies 10, 14 and 11 additional intermediate forms. Deterministic assembly gives 323, 327 and 327 gates. Reversing T adds 343 − 64 = 279 gates, giving 606 for W and **1,256** in total.
 
 ### Version 1.2.0
 
@@ -99,7 +107,7 @@ For the search settings, `stages` records the selected path, including the seeds
 
 ## Compare the decompositions
 
-[compare.py](compare.py) compares each schedule with the pinned file for the same format. For version 1.2.0 it also compares each revised format with the specific version 1.1.0 schedule used to rebuild it. Version 1.1.0 includes comparisons with earlier schedules, alternatives and the outside programs when supplied. A starting formula and a comparison formula can be different.
+[compare.py](compare.py) compares each schedule with the pinned file for the same format. For 8×8×8 it also checks the previous 1,272-addition schedule. The new V factors of matrix rank one have 27 distinct column lines, compared with 33 in the pinned catalogue. The comparison with the 1,272-addition schedule remains unresolved under these tests. For version 1.2.0 it also compares each revised format with the specific version 1.1.0 schedule used to rebuild it. Version 1.1.0 includes comparisons with earlier schedules, alternatives and the outside programs when supplied. A starting formula and a comparison formula can be different.
 
 Reshape the factors into matrices of sizes m×k, k×n and m×n. For invertible rational matrices A, B and D of sizes m, k and n, apply
 

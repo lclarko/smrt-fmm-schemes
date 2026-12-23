@@ -287,7 +287,7 @@ def compare_update(catalogue, outside_448=None, outside_455=None):
 
 
 def compare_latest(catalogue):
-    """Compare the latest files to the pinned table and their immediate predecessors."""
+    """Compare the 1.2 and 1.3 files to the table and previous schedules."""
     first = verify.read_manifest()
     second = verify.read_update(first)
     latest, references = verify.read_latest(first, second)
@@ -305,6 +305,19 @@ def compare_latest(catalogue):
             verify.check_one(data, references[key], update=True)
             print(f"{name} vs {parent} ", *update_relation(rebuild.source_maps(data), new, spec))
     print(f"Compared {len(latest['results'])} schedules for 1.2.")
+
+    cube, references = verify.read_cube(second, latest)
+    spec, = cube["results"]
+    name, key = spec["file"], spec["baseline"]
+    raw = (verify.ROOT/"schemes"/"1.3"/name).read_bytes()
+    verify.check_one(raw, spec, update=True)
+    new = rebuild.source_maps(raw)
+    prior = references[key]
+    old = (verify.ROOT/"schemes"/"1.1"/prior["file"]).read_bytes()
+    verify.check_one(old, prior, update=True)
+    original = rebuild.load_sources(catalogue, {"sources": {key: table[key]}})
+    print(f"{name} vs catalogue ", *update_relation(original[key][1], new, spec))
+    print(f"{name} vs {prior['file']} ", *update_relation(rebuild.source_maps(old), new, spec))
 
 
 def compare_supplement(path):

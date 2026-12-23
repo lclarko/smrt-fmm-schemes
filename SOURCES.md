@@ -4,6 +4,10 @@
 
 The [six-term graft](examples/4x4x4-six-term-graft/) starts at the 56-product intermediate decomposition in Andrew Perminov’s [nearest path](https://github.com/dronperminov/flip-graph-paths/blob/8e8c5f9be66633fca53b2bfa7b2ff5735c4dad74/data/paths/4x4x4/4x4x4_m49_ZT_nearest.json). The 156-addition programs in the FastMatrixMultiplication catalogue and PLinOpt serve as comparison inputs. The [source instructions](examples/4x4x4-six-term-graft/#check-the-public-sources) pin all five files used in the optional replay.
 
+## Unreleased
+
+The [8×8×8 schedule](schemes/1.3/8x8x8_m343_cr1256_cn7258_ZT_reduced.json) combines a rank-seven Strassen scheme in the coordinates given in the [recipe](recipes-1.3.json) with my [4×4×4 schedule](schemes/1.2/4x4x4_m49_cr155_cn458_ZT_reduced.json). The [1.2.0 source table](#version-120) credits Andrew Perminov’s 2×2×2 schedule for the inner construction. The [catalogue schedule](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/8x8x8_m343_cr1304_cn6866_ZT_reduced.json) and [previous 8×8×8 result](schemes/1.1/8x8x8_m343_cr1272_cn7230_ZT_reduced.json) serve as comparisons.
+
 ## Version 1.2.0
 
 The middle column credits the catalogue inputs behind each construction, including work inherited from earlier versions. The last column gives the exact template for [deterministic reconstruction](METHODS.md#version-120). For 32 improvements it links to the earlier file in this repository. For the 13 new formats it links to the original comparison file. The [recipes](recipes-1.2.json) pin these 13 catalogue templates by path, Git blob and SHA-256.

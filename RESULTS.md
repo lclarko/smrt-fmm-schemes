@@ -1,5 +1,15 @@
 # Schedule catalogue
 
+## Unreleased
+
+| Format | Products | Table | Prior | New | Saved | U + V + W | Expanded | vs. table |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| [8×8×8](schemes/1.3/8x8x8_m343_cr1256_cn7258_ZT_reduced.json) | 343 | [1304](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/8x8x8_m343_cr1304_cn6866_ZT_reduced.json) | [1272](schemes/1.1/8x8x8_m343_cr1272_cn7230_ZT_reduced.json) | **1256** | 16 | 323 + 327 + 606 | 7258 | Inequivalent |
+
+The new schedule saves 48 additions against the pinned catalogue and 16 against version 1.1.0. It is also 11 below the 1,267 reported by [DanBrima in issue #37](https://github.com/dronperminov/FastMatrixMultiplication/issues/37). I used that count only as a benchmark. The [construction](METHODS.md#unreleased) starts from the 4×4×4 schedule in version 1.2.0.
+
+Selecting the lowest count once per format now gives **34,484 additions for 87 formats**, compared with 35,165 in the pinned table. The supplement and research examples are excluded.
+
 ## Version 1.2.0
 
 [New files](schemes/1.2/) · [Recipes](recipes-1.2.json) · [Starting files and credits](SOURCES.md#version-120) · [Reproduce the files](METHODS.md#reproduce-the-files) · [Version 1.1.0](#version-110) · [Version 1.0.0](#version-100)
