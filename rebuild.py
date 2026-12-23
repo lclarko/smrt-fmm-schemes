@@ -657,10 +657,12 @@ def rebuild_latest(catalogue, first, second, rebuilt, emit):
     sources = load_sources(catalogue, latest)
     if emit:
         emit.mkdir(exist_ok=False)
+    outputs = {}
     for spec in latest["results"]:
         key = spec["source"]
         initial = sources[key][1] if key in sources else source_maps(rebuilt[key])
         data = build_latest(spec, initial)
+        outputs[spec["file"]] = data
         verify.check_one(data, spec, update=True)
         if emit:
             with (emit/spec["file"]).open("xb") as f:
@@ -668,6 +670,33 @@ def rebuild_latest(catalogue, first, second, rebuilt, emit):
         print("PASS", spec["file"], digest(data))
     print("Rebuilt", latest["count"], "files for 1.2 from 1.1 schedules and",
           len(sources), "catalogue inputs.")
+    return latest, outputs
+
+
+def build_cube(spec, parent):
+    """Tensor each outer row with all 49 inner rows in product order."""
+    outer = spec["operations"][0]["outer"]
+    expected = {(2*i+j, 2*j+k, 2*i+k): 1 for i in range(2) for j in range(2) for k in range(2)}
+    require(tensor(zip(*outer, strict=True)) == expected, "outer tensor mismatch")
+    maps = []
+    for small, inner in zip(outer, source_maps(parent), strict=True):
+        maps.append([[a[2*(i//4)+j//4] * b[4*(i%4)+j%4] for i in range(8) for j in range(8)]
+                     for a in small for b in inner])
+    validate_maps(maps, spec["shape"], spec["rank"])
+    return assemble(spec, maps)
+
+
+def rebuild_cube(second, third, outputs, emit):
+    cube, _ = verify.read_cube(second, third)
+    spec, = cube["results"]
+    data = build_cube(spec, outputs[spec["source"]])
+    verify.check_one(data, spec, update=True)
+    if emit:
+        folder = emit/"1.3"
+        folder.mkdir(exist_ok=False)
+        with (folder/spec["file"]).open("xb") as f:
+            f.write(data)
+    print("Rebuilt 1.3", spec["file"], digest(data))
 
 
 def rebuild_supplement(catalogue, emit):
@@ -733,7 +762,9 @@ def main():
     print("Rebuilt", len(names), "files from", len(inputs), "pinned inputs.")
     update = verify.read_update(manifest)
     rebuilt = rebuild_update(args.catalogue, update, manifest, earlier, args.emit/"1.1" if args.emit else None)
-    rebuild_latest(args.catalogue, manifest, update, rebuilt, args.emit/"1.2" if args.emit else None)
+    third, outputs = rebuild_latest(args.catalogue, manifest, update, rebuilt,
+                                    args.emit/"1.2" if args.emit else None)
+    rebuild_cube(update, third, outputs, args.emit)
     rebuild_supplement(args.catalogue, args.emit)
 
 

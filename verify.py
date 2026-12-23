@@ -223,6 +223,33 @@ def read_latest(first, second):
     return data, references
 
 
+def read_cube(second, third):
+    """Use the 1.2 construction parent and the 1.1 price comparison for 8x8x8."""
+    data = json.loads((ROOT/"recipes-1.3.json").read_bytes(), object_pairs_hook=check.object_pairs,
+                      parse_constant=check.bad_constant)
+    require(data["catalogue"] == REPO and data["revision"] == PIN, "1.3 catalogue identity")
+    require(type(data["count"]) is int and data["count"] == len(data["results"]) == 1,
+            "1.3 schedule count")
+    spec, = data["results"]
+    require(spec["baseline"] == "8x8x8" and spec["shape"] == [8, 8, 8] and spec["rank"] == 343,
+            "1.3 format")
+    require(spec["costs"] == [323, 327, 606] and spec["naive"] == 7258, "1.3 price")
+    parent, = (s for s in third["results"] if s["baseline"] == "4x4x4")
+    require(spec["source"] == parent["file"] and parent["rank"] == 49
+            and parent["costs"] == [40, 41, 74], "1.3 construction parent")
+    prior, = (s for s in second["results"] if s["baseline"] == spec["baseline"])
+    require(prior["rank"] == spec["rank"] and sum(prior["costs"]) == 1272, "1.3 prior")
+    check_operations(spec, spec["costs"])
+    op, = spec["operations"]
+    require(op["op"] == "kronecker" and len(op["outer"]) == 3, "expected three outer maps")
+    for leg in op["outer"]:
+        require(len(leg) == 7 and all(len(row) == 4 and any(row) and
+                all(type(x) is int and x in (-1, 0, 1) for x in row) for row in leg),
+                "invalid rank-seven outer map")
+    require(list(map(len, spec["helpers"])) == [10, 14, 11], "1.3 helper counts")
+    return data, {spec["baseline"]: prior}
+
+
 def old_cost(spec, data, original):
     key = spec["baseline"]
     prior = [s for s in original["results"] if s["baseline"] == key]
@@ -302,7 +329,9 @@ def check_set(manifest, folder, verbose=True, original=None, references=None):
             print(f"PASS  {key:9}  rank {row['rank']:3}   {old:4} -> {new:4}   "
                   f"U/V/W {'/'.join(map(str, spec['costs'])):12}   expanded {row['naive']}")
     if verbose:
-        print(f"{len(files)} files, {len(totals)} formats, {equations:,} integer coefficients checked")
+        file_label = "file" if len(files) == 1 else "files"
+        format_label = "format" if len(totals) == 1 else "formats"
+        print(f"{len(files)} {file_label}, {len(totals)} {format_label}, {equations:,} integer coefficients checked")
 
     return len(files), len(totals), equations
 
@@ -355,8 +384,11 @@ if __name__ == "__main__":
     second_count = check_set(second, ROOT/"schemes"/"1.1", original=first)
     latest, references = read_latest(first, second)
     third_count = check_set(latest, ROOT/"schemes"/"1.2", original=second, references=references)
-    formats = {s["baseline"] for batch in (first, second, latest) for s in batch["results"]}
-    print(f"Catalogue batches: {first_count[0]+second_count[0]+third_count[0]} schedules for {len(formats)} formats, "
-          f"{first_count[2]+second_count[2]+third_count[2]:,} integer coefficients.")
+    cube, references = read_cube(second, latest)
+    cube_count = check_set(cube, ROOT/"schemes"/"1.3", original=latest, references=references)
+    counts = (first_count, second_count, third_count, cube_count)
+    formats = {s["baseline"] for batch in (first, second, latest, cube) for s in batch["results"]}
+    print(f"Catalogue batches: {sum(c[0] for c in counts)} schedules for {len(formats)} formats, "
+          f"{sum(c[2] for c in counts):,} integer coefficients.")
     check_supplement()
     print("Comparisons use pinned prices. See METHODS.md for source replay.")
