@@ -2,13 +2,75 @@
 
 ## Unreleased
 
+### Batch 1.4
+
+[47 schedules](schemes/1.4/) · [Recipes](recipes-1.4.json) · [Sources and credits](SOURCES.md#batch-14) · [Methods](METHODS.md#batch-14)
+
+**[8×8×8](schemes/1.4/8x8x8_m336_cr1462_cn8686_ZT_reduced.json) uses 1,462 additions at 336 products.** The [343-product program](schemes/1.3/8x8x8_m343_cr1256_cn7258_ZT_reduced.json) remains available at 1,256 additions. These are different product counts, so neither is used as the other’s same-rank comparison.
+
+All 47 formats have [ZT product counts in the catalogue at `dcb01b2`](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/docs/ranks.md). At those product counts, 25 improve the [additions table](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/docs/additions.md) from 12,526 to 12,446 additions in total. The other 22 have no entry there. Four of the 22 already appear in this collection at higher ranks and 18 are new to the collection. The five batches now contain **196 schedules for 105 distinct formats**.
+
+The #37 column gives [DanBrima’s reported counts](https://github.com/dronperminov/FastMatrixMultiplication/issues/37) at matching ranks. Nine schedules use fewer additions, 13 tie and three use more. Saved is relative to the catalogue. W is the direct output cost. The last column compares the factors with the previous schedule or the expanded source formula using the [fixed-role rational transformations](METHODS.md#compare-the-decompositions). A dash means there is no corresponding comparison.
+
+| Format | Products | Table | #37 | New | Saved | U + V + W | Expanded | vs. source |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| [2×5×6](schemes/1.4/2x5x6_m47_cr171_cn401_ZT_reduced.json) | 47 | [172](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/2x5x6_m47_cr172_cn401_ZT_reduced.json) | 171 | **171** | 1 | 38 + 60 + 73 | 401 | Inequivalent |
+| [2×5×10](schemes/1.4/2x5x10_m79_cr302_cn908_ZT_reduced.json) | 79 | [304](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/2x5x10_m79_cr304_cn906_ZT_reduced.json) | 303 | **302** | 2 | 63 + 115 + 124 | 908 | Unresolved |
+| [2×5×11](schemes/1.4/2x5x11_m86_cr353_cn1107_ZT_reduced.json) | 86 | — | — | **353** | — | 44 + 161 + 148 | 1107 | Inequivalent |
+| [2×5×12](schemes/1.4/2x5x12_m94_cr304_cn802_ZT_reduced.json) | 94 | [306](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/2x5x12_m94_cr306_cn802_ZT_reduced.json) | 304 | **304** | 2 | 38 + 120 + 146 | 802 | Inequivalent |
+| [2×6×6](schemes/1.4/2x6x6_m56_cr212_cn594_ZT_reduced.json) | 56 | [213](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/2x6x6_m56_cr213_cn611_ZT_reduced.json) | 212 | **212** | 1 | 44 + 80 + 88 | 594 | Unresolved |
+| [2×6×8](schemes/1.4/2x6x8_m75_cr295_cn978_ZT_reduced.json) | 75 | [307](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/2x6x8_m75_cr307_cn914_ZT_reduced.json) | 295 | **295** | 12 | 56 + 118 + 121 | 978 | Inequivalent |
+| [2×6×9](schemes/1.4/2x6x9_m86_cr272_cn633_ZT_reduced.json) | 86 | [276](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/2x6x9_m86_cr276_cn660_ZT_reduced.json) | 274 | **272** | 4 | 38 + 101 + 133 | 633 | Inequivalent |
+| [2×6×10](schemes/1.4/2x6x10_m94_cr308_cn806_ZT_reduced.json) | 94 | [310](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/2x6x10_m94_cr310_cn806_ZT_reduced.json) | 308 | **308** | 2 | 38 + 120 + 150 | 806 | Inequivalent |
+| [2×6×16](schemes/1.4/2x6x16_m150_cr534_cn1956_ZT_reduced.json) | 150 | — | — | **534** | — | 56 + 236 + 242 | 1956 | — |
+| [2×7×7](schemes/1.4/2x7x7_m76_cr312_cn1081_ZT_reduced.json) | 76 | [314](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/2x7x7_m76_cr314_cn1115_ZT_reduced.json) | 312 | **312** | 2 | 63 + 123 + 126 | 1081 | Inequivalent |
+| [2×7×8](schemes/1.4/2x7x8_m85_cr343_cn1383_ZT_reduced.json) | 85 | — | — | **343** | — | 69 + 136 + 138 | 1383 | Unresolved |
+| [2×7×16](schemes/1.4/2x7x16_m170_cr617_cn2766_ZT_reduced.json) | 170 | — | — | **617** | — | 69 + 272 + 276 | 2766 | — |
+| [2×8×8](schemes/1.4/2x8x8_m97_cr438_cn1628_ZT_reduced.json) | 97 | — | — | **438** | — | 84 + 192 + 162 | 1628 | Inequivalent |
+| [2×8×14](schemes/1.4/2x8x14_m170_cr621_cn2770_ZT_reduced.json) | 170 | — | — | **621** | — | 69 + 272 + 280 | 2770 | — |
+| [2×8×16](schemes/1.4/2x8x16_m194_cr792_cn3256_ZT_reduced.json) | 194 | — | — | **792** | — | 84 + 384 + 324 | 3256 | — |
+| [3×3×10](schemes/1.4/3x3x10_m69_cr248_cn812_ZT_reduced.json) | 69 | [250](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/3x3x10_m69_cr250_cn775_ZT_reduced.json) | 249 | **248** | 2 | 44 + 77 + 127 | 812 | Inequivalent |
+| [3×4×8](schemes/1.4/3x4x8_m73_cr268_cn991_ZT_reduced.json) | 73 | [272](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/3x4x8_m73_cr272_cn989_ZT_reduced.json) | 269 | **268** | 4 | 55 + 85 + 128 | 991 | Unresolved |
+| [3×4×16](schemes/1.4/3x4x16_m146_cr481_cn1982_ZT_reduced.json) | 146 | — | — | **481** | — | 55 + 170 + 256 | 1982 | — |
+| [3×5×7](schemes/1.4/3x5x7_m79_cr288_cn598_ZT_reduced.json) | 79 | [290](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/3x5x7_m79_cr290_cn584_ZT_reduced.json) | 288 | **288** | 2 | 66 + 92 + 130 | 598 | Inequivalent |
+| [3×5×14](schemes/1.4/3x5x14_m158_cr510_cn1196_ZT_reduced.json) | 158 | — | — | **510** | — | 66 + 184 + 260 | 1196 | — |
+| [3×6×6](schemes/1.4/3x6x6_m82_cr300_cn1021_ZT_reduced.json) | 82 | [301](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/3x6x6_m82_cr301_cn1080_ZT_reduced.json) | 300 | **300** | 1 | 70 + 97 + 133 | 1021 | Inequivalent |
+| [3×7×7](schemes/1.4/3x7x7_m111_cr390_cn819_ZT_reduced.json) | 111 | [392](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/3x7x7_m111_cr392_cn826_ZT_reduced.json) | 390 | **390** | 2 | 90 + 130 + 170 | 819 | Unresolved |
+| [3×7×10](schemes/1.4/3x7x10_m158_cr516_cn1208_ZT_reduced.json) | 158 | — | — | **516** | — | 72 + 184 + 260 | 1208 | — |
+| [3×8×8](schemes/1.4/3x8x8_m146_cr481_cn2006_ZT_reduced.json) | 146 | [487](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/3x8x8_m146_cr487_cn1862_ZT_reduced.json) | 482 | **481** | 6 | 79 + 170 + 232 | 2006 | Inequivalent |
+| [4×7×7](schemes/1.4/4x7x7_m144_cr527_cn1723_ZT_reduced.json) | 144 | [528](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/4x7x7_m144_cr528_cn1687_ZT_reduced.json) | 527 | **527** | 1 | 124 + 157 + 246 | 1723 | Inequivalent |
+| [4×7×8](schemes/1.4/4x7x8_m161_cr596_cn2222_ZT_reduced.json) | 161 | [598](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/4x7x8_m161_cr598_cn2198_ZT_reduced.json) | 594 | **596** | 2 | 143 + 179 + 274 | 2222 | Unresolved |
+| [4×7×16](schemes/1.4/4x7x16_m322_cr1049_cn4444_ZT_reduced.json) | 322 | — | — | **1049** | — | 143 + 358 + 548 | 4444 | — |
+| [4×8×8](schemes/1.4/4x8x8_m180_cr691_cn3080_ZT_reduced.json) | 180 | [701](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/4x8x8_m180_cr701_cn3056_ZT_reduced.json) | 696 | **691** | 10 | 164 + 213 + 314 | 3080 | Inequivalent |
+| [4×10×12](schemes/1.4/4x10x12_m329_cr1297_cn6392_ZT_reduced.json) | 329 | — | — | **1297** | — | 300 + 411 + 586 | 6392 | — |
+| [4×14×14](schemes/1.4/4x14x14_m532_cr2231_cn16338_ZT_reduced.json) | 532 | — | — | **2231** | — | 491 + 769 + 971 | 16338 | — |
+| [4×14×16](schemes/1.4/4x14x16_m595_cr2451_cn20712_ZT_reduced.json) | 595 | — | — | **2451** | — | 533 + 849 + 1069 | 20712 | — |
+| [5×5×8](schemes/1.4/5x5x8_m144_cr505_cn1584_ZT_reduced.json) | 144 | [508](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/5x5x8_m144_cr508_cn1714_ZT_reduced.json) | 506 | **505** | 3 | 125 + 139 + 241 | 1584 | Inequivalent |
+| [5×6×7](schemes/1.4/5x6x7_m150_cr532_cn2010_ZT_reduced.json) | 150 | [534](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/5x6x7_m150_cr534_cn1933_ZT_reduced.json) | 533 | **532** | 2 | 134 + 139 + 259 | 2010 | Unresolved |
+| [5×6×14](schemes/1.4/5x6x14_m300_cr930_cn4020_ZT_reduced.json) | 300 | — | — | **930** | — | 134 + 278 + 518 | 4020 | — |
+| [5×7×8](schemes/1.4/5x7x8_m204_cr774_cn2428_ZT_reduced.json) | 204 | [777](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/5x7x8_m204_cr777_cn2406_ZT_reduced.json) | 774 | **774** | 3 | 175 + 251 + 348 | 2428 | Inequivalent |
+| [5×8×8](schemes/1.4/5x8x8_m230_cr889_cn2982_ZT_reduced.json) | 230 | [893](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/5x8x8_m230_cr893_cn2823_ZT_reduced.json) | 888 | **889** | 4 | 198 + 298 + 393 | 2982 | Inequivalent |
+| [6×6×7](schemes/1.4/6x6x7_m183_cr645_cn2149_ZT_reduced.json) | 183 | [646](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/6x6x7_m183_cr646_cn2143_ZT_reduced.json) | 645 | **645** | 1 | 168 + 162 + 315 | 2149 | Inequivalent |
+| [6×7×8](schemes/1.4/6x7x8_m238_cr901_cn3147_ZT_reduced.json) | 238 | [902](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/6x7x8_m238_cr902_cn2991_ZT_reduced.json) | 900 | **901** | 1 | 213 + 257 + 431 | 3147 | Inequivalent |
+| [6×10×14](schemes/1.4/6x10x14_m553_cr2135_cn9688_ZT_reduced.json) | 553 | — | — | **2135** | — | 504 + 628 + 1003 | 9688 | — |
+| [6×14×14](schemes/1.4/6x14x14_m777_cr2848_cn13230_ZT_reduced.json) | 777 | — | — | **2848** | — | 669 + 902 + 1277 | 13230 | — |
+| [7×7×8](schemes/1.4/7x7x8_m278_cr1039_cn4304_ZT_reduced.json) | 278 | [1042](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/7x7x8_m278_cr1042_cn4215_ZT_reduced.json) | 1039 | **1039** | 3 | 251 + 289 + 499 | 4304 | Inequivalent |
+| [7×8×8](schemes/1.4/7x8x8_m310_cr1196_cn4913_ZT_reduced.json) | 310 | [1203](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/smrt-fmm-schemes/7x8x8_m310_cr1203_cn4857_ZT_reduced.json) | 1200 | **1196** | 7 | 299 + 354 + 543 | 4913 | Inequivalent |
+| [8×8×8](schemes/1.4/8x8x8_m336_cr1462_cn8686_ZT_reduced.json) | 336 | — | — | **1462** | — | 386 + 388 + 688 | 8686 | Inequivalent |
+| [8×14×14](schemes/1.4/8x14x14_m1008_cr3863_cn26418_ZT_reduced.json) | 1008 | — | — | **3863** | — | 926 + 1094 + 1843 | 26418 | — |
+| [8×14×16](schemes/1.4/8x14x16_m1127_cr4420_cn33682_ZT_reduced.json) | 1127 | — | — | **4420** | — | 1071 + 1255 + 2094 | 33682 | — |
+| [10×10×16](schemes/1.4/10x10x16_m1008_cr3781_cn24592_ZT_reduced.json) | 1008 | — | — | **3781** | — | 921 + 1010 + 1850 | 24592 | — |
+| [16×16×16](schemes/1.4/16x16x16_m2352_cr10072_cn126948_ZT_reduced.json) | 2352 | — | — | **10072** | — | 2616 + 2624 + 4832 | 126948 | — |
+
+### Batch 1.3
+
 | Format | Products | Table | Prior | New | Saved | U + V + W | Expanded | vs. table |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
 | [8×8×8](schemes/1.3/8x8x8_m343_cr1256_cn7258_ZT_reduced.json) | 343 | [1304](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/8x8x8_m343_cr1304_cn6866_ZT_reduced.json) | [1272](schemes/1.1/8x8x8_m343_cr1272_cn7230_ZT_reduced.json) | **1256** | 16 | 323 + 327 + 606 | 7258 | Inequivalent |
 
 The new schedule saves 48 additions against the pinned catalogue and 16 against version 1.1.0. It is also 11 below the 1,267 reported by [DanBrima in issue #37](https://github.com/dronperminov/FastMatrixMultiplication/issues/37). I used that count only as a benchmark. The [construction](METHODS.md#unreleased) starts from the 4×4×4 schedule in version 1.2.0.
 
-Selecting the lowest count once per format now gives **34,484 additions for 87 formats**, compared with 35,165 in the pinned table. The supplement and research examples are excluded.
+Through batch 1.3, selecting the lowest count once per format gives **34,484 additions for 87 formats**, compared with 35,165 in the pinned table. The supplement and research examples are excluded.
 
 ## Version 1.2.0
 

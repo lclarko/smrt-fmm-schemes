@@ -280,6 +280,10 @@ def dense(raw, source):
     doc = parse(raw)
     m, k, n = shape = source["shape"]
     r = source["rank"]
+    if source["kind"] == "ternary":
+        require(type(doc["nnz"]) is int and doc["nnz"] == source["naive"]+2*r+m*n, "ternary support")
+        require("z2" not in doc and "m" not in doc and "n" not in doc, "ambiguous ternary header")
+        doc = dict(doc, n=doc["dimension"], m=doc["rank"], z2=False)
     require(doc["z2"] is False and type(doc["m"]) is int and doc["m"] == r, "dense source rank")
     require(doc["n"] == shape and all(type(x) is int for x in doc["n"]), "dense dimensions")
     rows = [doc[leg] for leg in "uvw"]
@@ -388,7 +392,7 @@ def load_sources(catalogue, manifest):
         header = f"blob {len(raw)}".encode("ascii") + bytes([0])
         require(digest(raw) == src["sha256"] and hashlib.sha1(header + raw).hexdigest() == src["blob"],
                 "source identity mismatch " + key)
-        if src["kind"] == "dense":
+        if src["kind"] in ("dense", "ternary"):
             rows = dense(raw, src)
         elif src["kind"] == "integer":
             rows = integer_source(raw, src)
@@ -699,6 +703,180 @@ def rebuild_cube(second, third, outputs, emit):
     print("Rebuilt 1.3", spec["file"], digest(data))
 
 
+def forward_stages(raw):
+    """Recover U, V and the reversed decoder T in ordinary output order."""
+    doc = parse(raw)
+    m, k, n = doc["n"]
+    r = doc["m"]
+    stages = []
+    for role, width, count in (("u", m*k, r), ("v", k*n, r), ("w", r, m*n)):
+        _, gates, outputs = check.parse_stage(doc, role, width, count)
+        taps = [tap for (tap,) in outputs]
+        if role == "w":
+            taps = [taps[j*m+i] for i in range(m) for j in range(n)]
+            stages.append(reverse((r, gates, taps)))
+        else:
+            stages.append((width, gates, taps))
+    return stages
+
+
+def forward_rows(stage):
+    width, gates, taps = stage
+    return check.expand((width, gates, [[tap] for tap in taps]))
+
+
+def append_stage(stage, ports, width, gates):
+    """Append one signed circuit on specified inputs to a larger circuit."""
+    n, sums, taps = stage
+    require(len(ports) == n, "stage input count")
+    wires = list(ports)
+
+    def use(term):
+        i, sign = term
+        index, polarity = wires[i]
+        return index, sign*polarity
+
+    for pair in sums:
+        gate = [use(term) for term in pair]
+        wires.append((width+len(gates), 1))
+        gates.append(gate)
+    return [use(tap) for tap in taps]
+
+
+def double_columns(stages, shape, swap):
+    """Share the left input and give each copy its own block of columns."""
+    def twice(stage, h, w, transpose=False):
+        width = 2*h*w
+        gates, taps = [], []
+        for part in range(2):
+            ports = [((2*j+part)*h+i if transpose else (2*i+part)*w+j, 1)
+                     for i in range(h) for j in range(w)]
+            taps.extend(append_stage(stage, ports, width, gates))
+        return width, gates, taps
+
+    u, v, t = stages
+    m, k, n = shape
+    if swap:
+        u, t = t, u
+    return [(u[0], u[1], u[2]*2), twice(v, k, n, swap), twice(t, m, k if swap else n)]
+
+
+def small_stages(pairs):
+    """Check the seven-product formula and its one-gate and three-gate pieces."""
+    def decode(program, cost, size):
+        def term(v, limit):
+            require(type(v) is int and 1 <= abs(v) <= limit, "small operand")
+            return abs(v)-1, 1 if v > 0 else -1
+
+        gates = []
+        for i, (x, y) in enumerate(program["gates"]):
+            gates.append([term(x, 4+i), term(y, 4+i)])
+        taps = [term(v, 4+len(gates)) for v in program["taps"]]
+        require(len(gates) == cost and len(taps) == size, "small gate or output count")
+        return 4, gates, taps
+
+    stages, rows = [], []
+    for first, second in pairs:
+        left, right = decode(first, 1, 4), decode(second, 3, 7)
+        gates = list(left[1])
+        taps = append_stage(right, left[2], 4, gates)
+        rows.append(forward_rows((4, gates, taps)))
+        stages.append((left, right))
+    validate_maps(rows, [2, 2, 2], 7)
+    expected = {(2*i+j, 2*j+k, 2*i+k): 1 for i in range(2) for j in range(2) for k in range(2)}
+    require(tensor(zip(*rows, strict=True)) == expected, "invalid rank-seven formula")
+    return stages
+
+
+def tensor_stage(stage, columns, pair):
+    """Change each 2 by 2 block once, then expand each parent product to seven."""
+    first, second = pair
+    width = 4*stage[0]
+    gates, blocks = [], []
+    for x in range(stage[0]):
+        i, j = divmod(x, columns)
+        ports = [((2*i+a)*2*columns+2*j+b, 1) for a in range(2) for b in range(2)]
+        blocks.append(append_stage(first, ports, width, gates))
+    middle = [append_stage(stage, inputs, width, gates) for inputs in zip(*blocks, strict=True)]
+    taps = []
+    for row in zip(*middle, strict=True):
+        taps.extend(append_stage(second, row, width, gates))
+    return width, gates, taps
+
+
+def reuse_directions(stage):
+    """Keep the first copy of each linear form, up to an overall sign."""
+    width, sums, taps = stage
+    values = [tuple(int(i == j) for j in range(width)) for i in range(width)]
+    known = {v: i for i, v in enumerate(values)}
+    wires = [(i, 1) for i in range(width)]
+    gates = []
+    for (a, s), (b, t) in sums:
+        row = tuple(s*x+t*y for x, y in zip(values[a], values[b], strict=True))
+        values.append(row)
+        sign = 1 if next(x for x in row if x) > 0 else -1
+        key = row if sign > 0 else tuple(-x for x in row)
+        if key not in known:
+            known[key] = width+len(gates)
+            i, p = wires[a]
+            j, q = wires[b]
+            gates.append([(i, sign*p*s), (j, sign*q*t)])
+        wires.append((known[key], sign))
+    return width, gates, [(wires[i][0], s*wires[i][1]) for i, s in taps]
+
+
+def build_transfer(spec, parent, small):
+    op, = spec["operations"]
+    shape = parse(parent)["n"]
+    stages = forward_stages(parent)
+    if op["op"] == "double":
+        stages = double_columns(stages, shape, op["swap"])
+    else:
+        require(op["op"] == "tensor", "unknown transfer")
+        repeats = []
+        for stage in stages:
+            rows = forward_rows(stage)
+            repeats.append(len(rows) - len({abs(key(row)) for row in rows}))
+        require(repeats == op["duplicates"], "wrong parent multiplicities")
+        stages = [tensor_stage(stage, shape[j], pair)
+                  for stage, (_, j), pair in zip(stages, AXES, small, strict=True)]
+        if any(repeats):
+            # The sharing pass starts from the ordinary serialized decoder.
+            stages[2] = reverse(reverse(stages[2]))
+            stages = [reuse_directions(stage) for stage in stages]
+    maps = [forward_rows(stage) for stage in stages]
+    validate_maps(maps, spec["shape"], spec["rank"])
+    u, v, t = stages
+    return encode_schedule(spec, maps, (u, v, reverse(t)))
+
+
+def rebuild_transfers(catalogue, second, third, prior, emit):
+    data = verify.read_transfers(second, third)
+    sources = load_sources(catalogue, data)
+    small = small_stages(data["rank_seven"])
+    if emit:
+        folder = emit/"1.4"
+        folder.mkdir(exist_ok=False)
+    outputs = {}
+    for spec in data["results"]:
+        key, name = spec["baseline"], spec["file"]
+        source = spec["source"]
+        if spec["operations"][0]["op"] == "entries":
+            initial = sources[key][1] if key in sources else source_maps(prior[source])
+            raw = build_latest(spec, initial)
+        else:
+            raw = build_transfer(spec, outputs[source], small)
+        verify.check_one(raw, spec, update=True)
+        outputs[key] = raw
+        if emit:
+            with (folder/name).open("xb") as f:
+                f.write(raw)
+        print("PASS", name, digest(raw))
+    print("Rebuilt", len(outputs), "files for 1.4 from earlier schedules and", len(sources),
+          "catalogue inputs.")
+
+
+
 def rebuild_supplement(catalogue, emit):
     extra = verify.read_supplement()
     spec = extra["result"]
@@ -765,6 +943,7 @@ def main():
     third, outputs = rebuild_latest(args.catalogue, manifest, update, rebuilt,
                                     args.emit/"1.2" if args.emit else None)
     rebuild_cube(update, third, outputs, args.emit)
+    rebuild_transfers(args.catalogue, update, third, rebuilt | outputs, args.emit)
     rebuild_supplement(args.catalogue, args.emit)
 
 

@@ -6,6 +6,70 @@ The [six-term graft](examples/4x4x4-six-term-graft/) starts at the 56-product in
 
 ## Unreleased
 
+### Batch 1.4
+
+[Results](RESULTS.md#batch-14) · [Recipes](recipes-1.4.json) · [Reconstruction](METHODS.md#batch-14)
+
+The [ZT ranks](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/docs/ranks.md) and [reduced counts](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/docs/additions.md) are from Andrew Perminov’s catalogue at `dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f`. The 25 comparison schedules there are byte-identical to files in batches 1.1 and 1.2. The [results table](RESULTS.md#batch-14) links each comparison file. [DanBrima’s issue 37](https://github.com/dronperminov/FastMatrixMultiplication/issues/37) supplied numerical benchmarks only.
+
+Four expanded formulas supply the new product counts. Ganador1 contributed the 2×5×11 formula in [issue 36](https://github.com/dronperminov/FastMatrixMultiplication/issues/36). DzialoC supplied 2×7×8 and 8×8×8 in [issue 39](https://github.com/dronperminov/FastMatrixMultiplication/issues/39). For 2×8×8, taiwancapex converted DzialoC’s integer scheme to ternary coefficients in [issue 44](https://github.com/dronperminov/FastMatrixMultiplication/issues/44). The recipes identify the catalogue copies by path, Git blob and SHA-256.
+
+The middle column links each deterministic reconstruction template. For the 2×6×8 search I started from [Perminov’s 315-addition schedule](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/results/addition_reduced_ZT/2x6x8_m75_cr315_cn926_ZT_reduced.json). The recipe records the resulting factors relative to my 307-addition schedule. For 2×6×9 I also used the right-input circuit from 2×5×6 as a starting point. See [version 1.1.0](#version-110) and [version 1.2.0](#version-120) for the original contributors to the earlier templates.
+
+| Result | Reconstruction template | Operation |
+| --- | --- | --- |
+| [2×5×6](schemes/1.4/2x5x6_m47_cr171_cn401_ZT_reduced.json) | [1.1 at 172](schemes/1.1/2x5x6_m47_cr172_cn401_ZT_reduced.json) | Edit factors and rewire |
+| [2×5×10](schemes/1.4/2x5x10_m79_cr302_cn908_ZT_reduced.json) | [1.2 at 304](schemes/1.2/2x5x10_m79_cr304_cn906_ZT_reduced.json) | Edit factors and rewire |
+| [2×5×11](schemes/1.4/2x5x11_m86_cr353_cn1107_ZT_reduced.json) | [Ganador1, 86 products](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/ganador1/2x5x11_m86_ZT.json) | Edit expanded factors |
+| [2×5×12](schemes/1.4/2x5x12_m94_cr304_cn802_ZT_reduced.json) | [2×5×6](schemes/1.4/2x5x6_m47_cr171_cn401_ZT_reduced.json) | Double columns |
+| [2×6×6](schemes/1.4/2x6x6_m56_cr212_cn594_ZT_reduced.json) | [1.2 at 213](schemes/1.2/2x6x6_m56_cr213_cn611_ZT_reduced.json) | Edit factors and rewire |
+| [2×6×8](schemes/1.4/2x6x8_m75_cr295_cn978_ZT_reduced.json) | [1.2 at 307](schemes/1.2/2x6x8_m75_cr307_cn914_ZT_reduced.json) | Edit factors and rewire |
+| [2×6×9](schemes/1.4/2x6x9_m86_cr272_cn633_ZT_reduced.json) | [1.1 at 276](schemes/1.1/2x6x9_m86_cr276_cn660_ZT_reduced.json) | Edit factors and rewire |
+| [2×6×10](schemes/1.4/2x6x10_m94_cr308_cn806_ZT_reduced.json) | [2×5×6](schemes/1.4/2x5x6_m47_cr171_cn401_ZT_reduced.json) | Exchange axes and double columns |
+| [2×6×16](schemes/1.4/2x6x16_m150_cr534_cn1956_ZT_reduced.json) | [2×6×8](schemes/1.4/2x6x8_m75_cr295_cn978_ZT_reduced.json) | Double columns |
+| [2×7×7](schemes/1.4/2x7x7_m76_cr312_cn1081_ZT_reduced.json) | [1.2 at 314](schemes/1.2/2x7x7_m76_cr314_cn1115_ZT_reduced.json) | Edit factors and rewire |
+| [2×7×8](schemes/1.4/2x7x8_m85_cr343_cn1383_ZT_reduced.json) | [DzialoC, 85 products](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/DzialoC/ZT/2x7x8_m85_ZT.json) | Edit expanded factors |
+| [2×7×16](schemes/1.4/2x7x16_m170_cr617_cn2766_ZT_reduced.json) | [2×7×8](schemes/1.4/2x7x8_m85_cr343_cn1383_ZT_reduced.json) | Double columns |
+| [2×8×8](schemes/1.4/2x8x8_m97_cr438_cn1628_ZT_reduced.json) | [taiwancapex, 97 products](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/taiwancapex/2x8x8_m97_ZT.json) | Edit expanded factors |
+| [2×8×14](schemes/1.4/2x8x14_m170_cr621_cn2770_ZT_reduced.json) | [2×7×8](schemes/1.4/2x7x8_m85_cr343_cn1383_ZT_reduced.json) | Exchange axes and double columns |
+| [2×8×16](schemes/1.4/2x8x16_m194_cr792_cn3256_ZT_reduced.json) | [2×8×8](schemes/1.4/2x8x8_m97_cr438_cn1628_ZT_reduced.json) | Double columns |
+| [3×3×10](schemes/1.4/3x3x10_m69_cr248_cn812_ZT_reduced.json) | [1.2 at 250](schemes/1.2/3x3x10_m69_cr250_cn775_ZT_reduced.json) | Edit factors and rewire |
+| [3×4×8](schemes/1.4/3x4x8_m73_cr268_cn991_ZT_reduced.json) | [1.2 at 272](schemes/1.2/3x4x8_m73_cr272_cn989_ZT_reduced.json) | Edit factors and rewire |
+| [3×4×16](schemes/1.4/3x4x16_m146_cr481_cn1982_ZT_reduced.json) | [3×4×8](schemes/1.4/3x4x8_m73_cr268_cn991_ZT_reduced.json) | Double columns |
+| [3×5×7](schemes/1.4/3x5x7_m79_cr288_cn598_ZT_reduced.json) | [1.1 at 290](schemes/1.1/3x5x7_m79_cr290_cn584_ZT_reduced.json) | Edit factors and rewire |
+| [3×5×14](schemes/1.4/3x5x14_m158_cr510_cn1196_ZT_reduced.json) | [3×5×7](schemes/1.4/3x5x7_m79_cr288_cn598_ZT_reduced.json) | Double columns |
+| [3×6×6](schemes/1.4/3x6x6_m82_cr300_cn1021_ZT_reduced.json) | [1.1 at 301](schemes/1.1/3x6x6_m82_cr301_cn1080_ZT_reduced.json) | Edit factors and rewire |
+| [3×7×7](schemes/1.4/3x7x7_m111_cr390_cn819_ZT_reduced.json) | [1.2 at 392](schemes/1.2/3x7x7_m111_cr392_cn826_ZT_reduced.json) | Edit factors and rewire |
+| [3×7×10](schemes/1.4/3x7x10_m158_cr516_cn1208_ZT_reduced.json) | [3×5×7](schemes/1.4/3x5x7_m79_cr288_cn598_ZT_reduced.json) | Exchange axes and double columns |
+| [3×8×8](schemes/1.4/3x8x8_m146_cr481_cn2006_ZT_reduced.json) | [3×4×8](schemes/1.4/3x4x8_m73_cr268_cn991_ZT_reduced.json) | Exchange axes and double columns |
+| [4×7×7](schemes/1.4/4x7x7_m144_cr527_cn1723_ZT_reduced.json) | [1.2 at 528](schemes/1.2/4x7x7_m144_cr528_cn1687_ZT_reduced.json) | Edit factors and rewire |
+| [4×7×8](schemes/1.4/4x7x8_m161_cr596_cn2222_ZT_reduced.json) | [1.2 at 598](schemes/1.2/4x7x8_m161_cr598_cn2198_ZT_reduced.json) | Edit factors and rewire |
+| [4×7×16](schemes/1.4/4x7x16_m322_cr1049_cn4444_ZT_reduced.json) | [4×7×8](schemes/1.4/4x7x8_m161_cr596_cn2222_ZT_reduced.json) | Double columns |
+| [4×8×8](schemes/1.4/4x8x8_m180_cr691_cn3080_ZT_reduced.json) | [1.2 at 701](schemes/1.2/4x8x8_m180_cr701_cn3056_ZT_reduced.json) | Edit factors and rewire |
+| [4×10×12](schemes/1.4/4x10x12_m329_cr1297_cn6392_ZT_reduced.json) | [2×5×6](schemes/1.4/2x5x6_m47_cr171_cn401_ZT_reduced.json) | Rank-seven product |
+| [4×14×14](schemes/1.4/4x14x14_m532_cr2231_cn16338_ZT_reduced.json) | [2×7×7](schemes/1.4/2x7x7_m76_cr312_cn1081_ZT_reduced.json) | Rank-seven product |
+| [4×14×16](schemes/1.4/4x14x16_m595_cr2451_cn20712_ZT_reduced.json) | [2×7×8](schemes/1.4/2x7x8_m85_cr343_cn1383_ZT_reduced.json) | Rank-seven product |
+| [5×5×8](schemes/1.4/5x5x8_m144_cr505_cn1584_ZT_reduced.json) | [1.2 at 508](schemes/1.2/5x5x8_m144_cr508_cn1714_ZT_reduced.json) | Edit factors and rewire |
+| [5×6×7](schemes/1.4/5x6x7_m150_cr532_cn2010_ZT_reduced.json) | [1.2 at 534](schemes/1.2/5x6x7_m150_cr534_cn1933_ZT_reduced.json) | Edit factors and rewire |
+| [5×6×14](schemes/1.4/5x6x14_m300_cr930_cn4020_ZT_reduced.json) | [5×6×7](schemes/1.4/5x6x7_m150_cr532_cn2010_ZT_reduced.json) | Double columns |
+| [5×7×8](schemes/1.4/5x7x8_m204_cr774_cn2428_ZT_reduced.json) | [1.2 at 777](schemes/1.2/5x7x8_m204_cr777_cn2406_ZT_reduced.json) | Edit factors and rewire |
+| [5×8×8](schemes/1.4/5x8x8_m230_cr889_cn2982_ZT_reduced.json) | [1.2 at 893](schemes/1.2/5x8x8_m230_cr893_cn2823_ZT_reduced.json) | Edit factors and rewire |
+| [6×6×7](schemes/1.4/6x6x7_m183_cr645_cn2149_ZT_reduced.json) | [1.2 at 646](schemes/1.2/6x6x7_m183_cr646_cn2143_ZT_reduced.json) | Edit factors and rewire |
+| [6×7×8](schemes/1.4/6x7x8_m238_cr901_cn3147_ZT_reduced.json) | [1.2 at 902](schemes/1.2/6x7x8_m238_cr902_cn2991_ZT_reduced.json) | Edit factors and rewire |
+| [6×10×14](schemes/1.4/6x10x14_m553_cr2135_cn9688_ZT_reduced.json) | [3×5×7](schemes/1.4/3x5x7_m79_cr288_cn598_ZT_reduced.json) | Rank-seven product |
+| [6×14×14](schemes/1.4/6x14x14_m777_cr2848_cn13230_ZT_reduced.json) | [3×7×7](schemes/1.4/3x7x7_m111_cr390_cn819_ZT_reduced.json) | Rank-seven product |
+| [7×7×8](schemes/1.4/7x7x8_m278_cr1039_cn4304_ZT_reduced.json) | [1.2 at 1042](schemes/1.2/7x7x8_m278_cr1042_cn4215_ZT_reduced.json) | Edit factors and rewire |
+| [7×8×8](schemes/1.4/7x8x8_m310_cr1196_cn4913_ZT_reduced.json) | [1.2 at 1203](schemes/1.2/7x8x8_m310_cr1203_cn4857_ZT_reduced.json) | Edit factors and rewire |
+| [8×8×8](schemes/1.4/8x8x8_m336_cr1462_cn8686_ZT_reduced.json) | [DzialoC, 336 products](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/schemes/known/DzialoC/ZT/8x8x8_m336_ZT.json) | Edit expanded factors |
+| [8×14×14](schemes/1.4/8x14x14_m1008_cr3863_cn26418_ZT_reduced.json) | [4×7×7](schemes/1.4/4x7x7_m144_cr527_cn1723_ZT_reduced.json) | Rank-seven product |
+| [8×14×16](schemes/1.4/8x14x16_m1127_cr4420_cn33682_ZT_reduced.json) | [4×7×8](schemes/1.4/4x7x8_m161_cr596_cn2222_ZT_reduced.json) | Rank-seven product |
+| [10×10×16](schemes/1.4/10x10x16_m1008_cr3781_cn24592_ZT_reduced.json) | [5×5×8](schemes/1.4/5x5x8_m144_cr505_cn1584_ZT_reduced.json) | Rank-seven product |
+| [16×16×16](schemes/1.4/16x16x16_m2352_cr10072_cn126948_ZT_reduced.json) | [8×8×8](schemes/1.4/8x8x8_m336_cr1462_cn8686_ZT_reduced.json) | Rank-seven product |
+
+For background on the rank-seven products, see [Dumas, Pernet and Sedoglavic on alternative bases](https://arxiv.org/abs/2506.19405). I used the circuit reversal described in my [55-addition preprint](https://doi.org/10.5281/zenodo.25727730) to price and optimize output maps. The [methods](METHODS.md#batch-14) give the costs and the limits of the comparison.
+
+### Batch 1.3
+
 The [8×8×8 schedule](schemes/1.3/8x8x8_m343_cr1256_cn7258_ZT_reduced.json) combines a rank-seven Strassen scheme in the coordinates given in the [recipe](recipes-1.3.json) with my [4×4×4 schedule](schemes/1.2/4x4x4_m49_cr155_cn458_ZT_reduced.json). The [1.2.0 source table](#version-120) credits Andrew Perminov’s 2×2×2 schedule for the inner construction. The [catalogue schedule](https://github.com/dronperminov/FastMatrixMultiplication/blob/b764e5cabd3f215af00368b3f06a16319b82cae9/schemes/results/addition_reduced_ZT/8x8x8_m343_cr1304_cn6866_ZT_reduced.json) and [previous 8×8×8 result](schemes/1.1/8x8x8_m343_cr1272_cn7230_ZT_reduced.json) serve as comparisons.
 
 ## Version 1.2.0

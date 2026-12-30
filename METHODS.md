@@ -1,28 +1,28 @@
 # Construction and verification
 
-[Results](RESULTS.md) · [Source schedules](SOURCES.md) · [First recipes](recipes.json) · [1.1 recipes](recipes-1.1.json) · [1.2 recipes](recipes-1.2.json) · [1.3 recipe](recipes-1.3.json) · [Supplement](supplement.json)
+[Results](RESULTS.md) · [Source schedules](SOURCES.md) · [First recipes](recipes.json) · [1.1 recipes](recipes-1.1.json) · [1.2 recipes](recipes-1.2.json) · [1.3 recipe](recipes-1.3.json) · [1.4 recipes](recipes-1.4.json) · [Supplement](supplement.json)
 
 ## Reproduce the files
 
-Run the commands from the root of this collection. The Python scripts use the standard library and were tested with CPython 3.15.1. The first two checks work offline.
+Run the commands from the root of this collection. The Python scripts use the standard library and were tested with CPython 3.15.1. The first two checks work offline. The checksum command checks each file against the distributed inventory, including the full recipes and reported comparison prices. The verifier replays the schedules and checks summary counts. Run the rebuild below to validate the construction steps.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
 python3.15 -B verify.py
 ```
 
-For reconstruction, use a separate checkout of [FastMatrixMultiplication](https://github.com/dronperminov/FastMatrixMultiplication/tree/b764e5cabd3f215af00368b3f06a16319b82cae9). If you already have the pinned files, set `catalogue` to that directory and skip the clone and checkout.
+For reconstruction, use a separate checkout of [FastMatrixMultiplication](https://github.com/dronperminov/FastMatrixMultiplication/tree/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f). If you already have the pinned files, set `catalogue` to that directory and skip the clone and checkout.
 
 ```sh
 catalogue=../FastMatrixMultiplication
 git clone https://github.com/dronperminov/FastMatrixMultiplication.git "$catalogue"
-git -C "$catalogue" checkout --detach b764e5cabd3f215af00368b3f06a16319b82cae9
+git -C "$catalogue" checkout --detach dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f
 python3.15 -B rebuild.py --catalogue "$catalogue" --emit ../rebuilt-schemes
 diff -qr schemes ../rebuilt-schemes
 python3.15 -B compare.py --catalogue "$catalogue"
 ```
 
-The output directory must be new. Omit `--emit ../rebuilt-schemes` to check the rebuilt bytes in memory. A successful `diff` prints nothing. [rebuild.py](rebuild.py) checks the Git blob identity and SHA-256 of each input. It reconstructs the original 28 files from 30 sources, then the 75 files in version 1.1.0 using 92 catalogue inputs and earlier reconstructions. It uses 32 of the rebuilt 1.1 files and 13 further catalogue inputs for version 1.2.0. The 1.3 recipe uses the rebuilt 4×4×4 file from 1.2.0 and requires no additional catalogue input. The builder also recreates the supplement. These sets share files. There are 111 distinct catalogue inputs in total. Reconstruction does not read `schemes/` or rerun an optimizer.
+The output directory must be new. Omit `--emit ../rebuilt-schemes` to check the rebuilt bytes in memory. A successful `diff` prints nothing. [rebuild.py](rebuild.py) checks the Git blob identity and SHA-256 of each input. It reconstructs the original 28 files from 30 sources, then the 75 files in version 1.1.0 using 92 catalogue inputs and earlier reconstructions. It uses 32 of the rebuilt 1.1 files and 13 further catalogue inputs for version 1.2.0. The 1.3 recipe uses the rebuilt 4×4×4 file from 1.2.0 and requires no additional catalogue input. The builder also recreates the supplement. The newer checkout retains all 111 distinct earlier inputs byte for byte. Batch 1.4 adds four expanded inputs for a total of 115. Allow several minutes for the full replay, most of it for 16×16×16. Reconstruction does not read `schemes/` or rerun an optimizer.
 
 ### Optional outside comparisons
 
@@ -58,6 +58,22 @@ For a product indexed by `i`, write `Uᵢ` and `Vᵢ` for its input factors and 
 - **Circuit construction.** I retained useful intermediate sums and tried replacements while checking whether the required forms remained reachable. I also reversed and regrouped circuits with the factors fixed. For stages reconstructed from helper vectors, the builder finds signed binary sums among the helpers, inputs and targets in deterministic order. In this case it transposes the trimmed T circuit to obtain W, with the offset `r−mn`. Version 1.2.0 also supports the explicit gate order described below.
 
 ### Unreleased
+
+#### Batch 1.4
+
+For [8×8×8](schemes/1.4/8x8x8_m336_cr1462_cn8686_ZT_reduced.json) I started with [DzialoC’s 336 products](https://github.com/dronperminov/FastMatrixMultiplication/issues/39). They fall into 48 groups of seven. Each group computes an embedded 2×2 product. I tried paired changes of coordinates and different seven-product formulas in each group, looking for sums that other groups could reuse. I chose the left input, right input and output factors of each local formula together. The final schedule costs 386 + 388 + 688.
+
+I used the circuit reversal described in [*The minimum is 55 additions*](https://doi.org/10.5281/zenodo.25727730) to work on the output as a map from 64 inputs to 336 targets. The last rewrite reduced that map from 417 to 416 additions. Reversing it adds 336 − 64 = 272, so the direct output cost fell from 689 to 688. The optimality result in the paper concerns rank 23 for 3×3 multiplication.
+
+At [2×5×6](schemes/1.4/2x5x6_m47_cr171_cn401_ZT_reduced.json) I searched for a cheaper right-input circuit modulo two, solved sign constraints across all three factors and checked the resulting integer circuit. Its 60 right-input additions gave a total of 171. Two copies sharing a left input give [2×5×12](schemes/1.4/2x5x12_m94_cr304_cn802_ZT_reduced.json) at 304. Exchanging the last two axes first gives [2×6×10](schemes/1.4/2x6x10_m94_cr308_cn806_ZT_reduced.json) at 308. At [3×3×10](schemes/1.4/3x3x10_m69_cr248_cn812_ZT_reduced.json) a saving of four right-input additions paid for two extra output additions and reduced the total from 250 to 248.
+
+The [recipes](recipes-1.4.json) rebuild the batch in numeric dimension order. They record the selected constructions, and the verifier executes the saved circuits independently.
+
+- **26 factor edits.** The templates are 22 earlier schedules and four expanded catalogue formulas. Entries and signed one-based operands use the [1.2 convention](#version-120). The builder recovers taps from the required signed forms.
+- **12 column doubles.** Repeat the left taps, place the other two forward circuits on disjoint columns and reverse T for the output. With `swap`, exchange U and T and transpose the right input before doubling.
+- **Nine rank-seven products.** For each leg, apply a one-addition basis change to every 2×2 block. Run the parent circuit on the four coordinates, then expand each group of four values to seven with three additions. The builder checks the resulting 2×2 multiplication identity. This uses the [alternative-basis approach](https://arxiv.org/abs/2506.19405). The total before merging repeated directions is `4A + 12r + mk + kn + mn` for a parent with A additions and r products. For [16×16×16](schemes/1.4/16x16x16_m2352_cr10072_cn126948_ZT_reduced.json) that gives 4 × 1,462 + 12 × 336 + 192 = **10,072**. For the other eight lifts I reused identical forms up to sign, saving three additions per repeated direction.
+
+#### Batch 1.3
 
 For [8×8×8](schemes/1.3/8x8x8_m343_cr1256_cn7258_ZT_reduced.json) I used a Kronecker product. The [recipe](recipes-1.3.json) gives the seven outer rows for each of U, V and T in row-major order. Pair each outer product with all 49 products of the [4×4×4 schedule](schemes/1.2/4x4x4_m49_cr155_cn458_ZT_reduced.json) in their original order. In each role the coefficient at position `(4i + a, 4j + b)` is the outer coefficient at `(i, j)` times the inner coefficient at `(a, b)`. This gives 343 products in ordinary coordinates.
 
@@ -107,7 +123,9 @@ For the search settings, `stages` records the selected path, including the seeds
 
 ## Compare the decompositions
 
-[compare.py](compare.py) compares each schedule with the pinned file for the same format. For 8×8×8 it also checks the previous 1,272-addition schedule. The new V factors of matrix rank one have 27 distinct column lines, compared with 33 in the pinned catalogue. The comparison with the 1,272-addition schedule remains unresolved under these tests. For version 1.2.0 it also compares each revised format with the specific version 1.1.0 schedule used to rebuild it. Version 1.1.0 includes comparisons with earlier schedules, alternatives and the outside programs when supplied. A starting formula and a comparison formula can be different.
+[compare.py](compare.py) compares the 25 revised schedules in batch 1.4 to the previous files at the same product counts. It also compares four new-rank schedules with their expanded source formulas. The tests separate 22 of the 29 pairs under the action below. The other seven remain unresolved. There is no corresponding comparison for the other 18 transfers.
+
+For 8×8×8 at 343 products, the program checks the pinned catalogue formula and the previous 1,272-addition schedule. The 1,256 schedule’s V factors of matrix rank one have 27 distinct column lines, compared with 33 in the pinned catalogue. The comparison with the 1,272-addition schedule remains unresolved under these tests. For version 1.2.0 it also compares each revised format with the specific version 1.1.0 schedule used to rebuild it. Version 1.1.0 includes comparisons with earlier schedules, alternatives and the outside programs when supplied. A starting formula and a comparison formula can be different.
 
 Reshape the factors into matrices of sizes m×k, k×n and m×n. For invertible rational matrices A, B and D of sizes m, k and n, apply
 
