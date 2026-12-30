@@ -336,6 +336,123 @@ def check_set(manifest, folder, verbose=True, original=None, references=None):
     return len(files), len(totals), equations
 
 
+def read_transfers(second, latest):
+    """Check the 1.4 source, price and parent bindings at the newer catalogue pin."""
+    data = json.loads((ROOT/"recipes-1.4.json").read_bytes(), object_pairs_hook=check.object_pairs,
+                      parse_constant=check.bad_constant)
+    pin = "dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f"
+    require(data["catalogue"] == REPO and data["revision"] == pin, "1.4 catalogue identity")
+    specs, sources = data["results"], data["sources"]
+    require(type(data["count"]) is int and data["count"] == len(specs) == 47, "1.4 count")
+    require(sources.keys() == {"2x5x11", "2x7x8", "2x8x8", "8x8x8"}, "1.4 source roster")
+    for key, src in sources.items():
+        shape = src["shape"]
+        require(shape == list(map(int, key.split("x"))) and all(type(i) is int for i in shape),
+                "1.4 input size")
+        check.integer(src["rank"], "input rank", 1)
+        check.integer(src["naive"], "input expanded price", 1)
+        path = Path(src["path"])
+        require(not path.is_absolute() and ".." not in path.parts and path.parts[:2] == ("schemes", "known")
+                and path.as_posix() == src["path"] and path.name == f"{key}_m{src['rank']}_ZT.json",
+                "1.4 input path")
+        require(src["url"] == f"https://github.com/{REPO}/blob/{pin}/{path.as_posix()}"
+                and src["kind"] in ("dense", "ternary"), "1.4 input description")
+        for field, size in (("blob", 40), ("sha256", 64)):
+            value = src[field]
+            require(len(value) == size and all(c in "0123456789abcdef" for c in value), field)
+
+    previous = {s["file"]: s for batch in (second, latest) for s in batch["results"]}
+    seen = {}
+    savings = 0
+    kinds, reports = Counter(), Counter()
+    for spec in specs:
+        key, shape, name = spec["baseline"], spec["shape"], spec["file"]
+        require(len(shape) == 3 and all(type(d) is int and d > 0 for d in shape)
+                and key == "x".join(map(str, shape)) and key not in seen, "1.4 format")
+        require(Path(name).name == name and name.startswith(key+"_m") and name not in previous,
+                "1.4 filename")
+        rank = check.integer(spec["rank"], "1.4 product count", 1)
+        costs = spec["costs"]
+        require(len(costs) == 3, "1.4 stage count")
+        for c in costs:
+            check.integer(c, "1.4 cost")
+        check_operations(spec, costs)
+        op, = spec["operations"]
+        kind = op["op"]
+        kinds[kind] += 1
+        if "prior" in spec:
+            prior = previous[spec["prior"]]
+            require(shape == prior["shape"] and rank == prior["rank"], "1.4 comparison dimensions")
+            saved = sum(prior["costs"]) - sum(costs)
+            require(saved > 0, "1.4 must improve a listed price")
+            savings += saved
+            report = check.integer(spec["issue37"], "reported price", 1)
+            reports[(sum(costs) > report) - (sum(costs) < report)] += 1
+        else:
+            require("issue37" not in spec, "no comparison at this rank")
+        source = spec["source"]
+        if kind == "entries":
+            if key in sources:
+                require(source == key and rank == sources[key]["rank"] and "prior" not in spec,
+                        "1.4 new input")
+            else:
+                require(source == spec["prior"], "1.4 edit template")
+            require(set(spec["ordered"]) == set("uvw") and spec["helpers"] == [[], [], []],
+                    "1.4 ordered stages")
+            m, k, n = shape
+            for rows, width in zip(op["changes"], (m*k, k*n, m*n), strict=True):
+                require(len(rows) == rank and all(type(line) is str and len(line) == width
+                        and set(line) <= set(".0+-") for line in rows), "1.4 edit matrix")
+            for role, width, count in zip("uvw", (m*k, k*n, rank), costs, strict=True):
+                gates = spec["ordered"][role]
+                require(len(gates) == count and all(len(pair) == 2 and all(
+                    type(v) is int and 1 <= abs(v) <= width+i for v in pair)
+                    for i, pair in enumerate(gates)), "1.4 ordered operand")
+        else:
+            require(source in seen and key not in sources, "1.4 construction order")
+            parent = seen[source]
+            a, b, c = parent["shape"]
+            r = parent["rank"]
+            u, v, w = parent["costs"]
+            t = w-r+a*c
+            if kind == "double":
+                require(type(op["swap"]) is bool, "1.4 orientation")
+                if op["swap"]:
+                    b, c, u, t = c, b, t, u
+                require(shape == [a, b, 2*c] and rank == 2*r
+                        and costs == [u, 2*v, 2*t+2*r-2*a*c], "1.4 double")
+            else:
+                require(kind == "tensor" and shape == [2*a, 2*b, 2*c] and rank == 7*r,
+                        "1.4 tensor")
+                repeats = op["duplicates"]
+                require(len(repeats) == 3 and all(type(x) is int and 0 <= x < r for x in repeats),
+                        "1.4 repeated directions")
+                forward = [size + 4*price + 3*(r-extra) for size, price, extra in
+                           zip((a*b, b*c, a*c), (u, v, t), repeats, strict=True)]
+                forward[2] += rank - 4*a*c
+                require(forward == costs, "1.4 tensor costs")
+        seen[key] = spec
+    require(kinds == {"entries": 26, "double": 12, "tensor": 9}
+            and savings == 80 and reports == {-1: 9, 0: 13, 1: 3}, "1.4 comparison totals")
+    return data
+
+
+def check_transfers(data):
+    folder = ROOT/"schemes"/"1.4"
+    specs = data["results"]
+    require({s["file"] for s in specs} == {p.name for p in folder.glob("*.json")}, "1.4 roster")
+    equations = 0
+    for spec in specs:
+        row = check_one((folder/spec["file"]).read_bytes(), spec, update=True)
+        equations += row["identities_checked"]
+        print(f"PASS  {spec['baseline']:9}  rank {row['rank']:4}  {row['cost']['total']:5} additions"
+              f"   U/V/W {'/'.join(map(str, spec['costs'])):14}   expanded {row['naive']}")
+    require(equations == 30_877_986, "1.4 coefficient count")
+    print(f"{len(specs)} files, {len(specs)} formats, {equations:,} integer coefficients checked")
+    return len(specs), len(specs), equations
+
+
+
 def read_supplement():
     """A separate published comparator, outside the catalogue additions table."""
     data = json.loads((ROOT/"supplement.json").read_bytes(), object_pairs_hook=check.object_pairs,
@@ -386,8 +503,10 @@ if __name__ == "__main__":
     third_count = check_set(latest, ROOT/"schemes"/"1.2", original=second, references=references)
     cube, references = read_cube(second, latest)
     cube_count = check_set(cube, ROOT/"schemes"/"1.3", original=latest, references=references)
-    counts = (first_count, second_count, third_count, cube_count)
-    formats = {s["baseline"] for batch in (first, second, latest, cube) for s in batch["results"]}
+    transfers = read_transfers(second, latest)
+    transfer_count = check_transfers(transfers)
+    counts = (first_count, second_count, third_count, cube_count, transfer_count)
+    formats = {s["baseline"] for batch in (first, second, latest, cube, transfers) for s in batch["results"]}
     print(f"Catalogue batches: {sum(c[0] for c in counts)} schedules for {len(formats)} formats, "
           f"{sum(c[2] for c in counts):,} integer coefficients.")
     check_supplement()

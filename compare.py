@@ -320,6 +320,39 @@ def compare_latest(catalogue):
     print(f"{name} vs {prior['file']} ", *update_relation(rebuild.source_maps(old), new, spec))
 
 
+def compare_transfers(catalogue):
+    """Compare 25 previous schedules and four expanded sources at the same ranks."""
+    first = verify.read_manifest()
+    second = verify.read_update(first)
+    third, _ = verify.read_latest(first, second)
+    data = verify.read_transfers(second, third)
+    sources = rebuild.load_sources(catalogue, data)
+    previous = {spec["file"]: (folder, spec) for folder, batch in (("1.1", second), ("1.2", third))
+                for spec in batch["results"]}
+    counts = Counter()
+    for spec in data["results"]:
+        name, key = spec["file"], spec["baseline"]
+        if "prior" in spec:
+            label = spec["prior"]
+            folder, prior = previous[label]
+            raw = (verify.ROOT/"schemes"/folder/label).read_bytes()
+            verify.check_one(raw, prior, update=True)
+            old = rebuild.source_maps(raw)
+        elif key in sources:
+            label = "expanded source"
+            old = sources[key][1]
+        else:
+            continue
+        raw = (verify.ROOT/"schemes"/"1.4"/name).read_bytes()
+        verify.check_one(raw, spec, update=True)
+        category, reason = update_relation(old, rebuild.source_maps(raw), spec)
+        counts[category] += 1
+        print(f"{name} vs {label}  {category}  {reason}")
+    verify.require(sum(counts.values()) == 29, "incomplete 1.4 comparisons")
+    print("Compared 29 schedules for 1.4.", dict(counts))
+
+
+
 def compare_supplement(path):
     """Replay the deposited straight-line programs and check their supplied matrices."""
     extra = verify.read_supplement()
@@ -370,5 +403,6 @@ if __name__ == "__main__":
     compare(args.catalogue)
     compare_update(args.catalogue, args.outside_448, args.outside_455)
     compare_latest(args.catalogue)
+    compare_transfers(args.catalogue)
     if args.outside_3314:
         compare_supplement(args.outside_3314)
