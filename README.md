@@ -2,7 +2,7 @@
 
 I use the Scheme Morphology Research Toolkit (SMRT) to construct and improve fast matrix multiplication schemes. My new [8×8×8](schemes/1.4/8x8x8_m336_cr1462_cn8686_ZT_reduced.json) schedule uses **1,462 additions at 336 products**. The [343-product schedule](schemes/1.3/8x8x8_m343_cr1256_cn7258_ZT_reduced.json) uses 1,256 additions. The new schedule trades seven fewer products for 206 more additions.
 
-**[Browse the results](RESULTS.md)** · [47 new schedules](schemes/1.4/) · [Construction and comparison](METHODS.md) · [Sources and credits](SOURCES.md)
+**[Browse the results](RESULTS.md)** · [47 new schedules](schemes/1.4/) · [Construction and comparison](METHODS.md) · [Sources and credits](SOURCES.md) · [Flip-graph paths](paths/)
 
 ## Selected results
 
@@ -23,6 +23,12 @@ For m×k×n, multiply an m×k matrix by a k×n matrix. The latest batch improves
 All final factors have coefficients in {−1, 0, 1} over the integers. Each binary sum or difference costs one. Signs, copies and reuse are free. The comparisons establish neither optimality nor a runtime advantage.
 
 Including the [unreleased update](RESULTS.md#unreleased), the collection contains **196 schedules for 105 formats**. All schedules from [1.0.0](RESULTS.md#version-100), [1.1.0](RESULTS.md#version-110), [1.2.0](RESULTS.md#version-120) and the [1.3 batch](schemes/1.3/) remain available byte for byte. A [separate 3×3×14 example](RESULTS.md#separate-3x3x14-comparison) costs 280 additions at 98 products and is excluded from the catalogue totals.
+
+## Flip-graph paths
+
+I found [22 shorter paths across 13 formats](paths/RESULTS.md) at the same product counts and rings as [Andrew Perminov’s table at `667b2b6a`](https://github.com/dronperminov/flip-graph-paths/tree/667b2b6a5a15bf64a3bb2ff55ef517b84e5b1c38). For 2×5×5, reaching 40 products takes **71 moves instead of 84** in both ZT and Z2. A move is a flip or a two-product reduction. These counts are separate from the addition totals above.
+
+[How I found and verified the paths](paths/README.md) · [Sources and credits](paths/SOURCES.md)
 
 ## Optimality certificates
 

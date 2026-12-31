@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added [22 shorter flip-graph paths](paths/RESULTS.md) across 13 formats and an [offline replay tool](paths/). These paths are counted separately from the schedule catalogue.
 - Added [47 ternary schedules](RESULTS.md#batch-14) at the [ZT ranks in `dcb01b2`](https://github.com/dronperminov/FastMatrixMultiplication/blob/dcb01b29ebd4f0c7bbf77005dd2ff9579f5f124f/docs/ranks.md). Of these, 25 save 80 additions in total and 22 supply counts missing from the table.
 - Reached **1,462 additions at 336 products** for [8×8×8](schemes/1.4/8x8x8_m336_cr1462_cn8686_ZT_reduced.json) and 10,072 at 2,352 products for [16×16×16](schemes/1.4/16x16x16_m2352_cr10072_cn126948_ZT_reduced.json).
 - Extended the offline verifier, [reconstruction recipes](recipes-1.4.json) and same-rank comparisons. All earlier schedules and recipes are unchanged.
